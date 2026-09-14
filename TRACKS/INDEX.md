@@ -4,13 +4,14 @@
 > this folder. Usage reference stays in `../Readme.md` (complete) and `../storyboard.md`
 > (OLED storyboard); this folder tracks *work*.
 
-## Status snapshot (2026-09-14 — repo initialized, baseline)
+## Status snapshot (2026-09-14 — SB-1 registry + SB-6/7 docs)
 
 > ✅ **2026-09-14:** repo created (`genumsolutions/Genum_SELF_BALANCE_CAR`, private,
-> branch `main`). Source is the v1.0.x baseline as documented in `../Readme.md`
-> (2026-08-11/12 BT + state-fix batch included). No code changed since; compile-clean
-> status per README (1,131,435 B flash / 46,440 B RAM — re-verify at next code change,
-> first build of a fresh clone rebuilds the core and takes several minutes).
+> branch `main`). **SB-1**: fleet `ModeEntry`/`MODE_REGISTRY[9]` stub registry —
+> live **BT + AUTO**, the other 7 announce `;CAP=STUB` and render a clean
+> `COMING SOON` frame; drive gating on accepted paths; R-4 **NACK**
+> (`NACK;E=UNKNOWN_MODE;ARG=<token>`) on unknown tokens. Compile PASSED:
+> **1,131,823 B (86%)** / 46,440 B RAM.
 >
 > The fleet's protocol source of truth (`STATE;MODE=..;SPD=..`, `TEL;Kp:..`…,
 > `MODE_CMDS[]` tokens) was originally built against THIS car's ModeManager — the
@@ -18,13 +19,13 @@
 
 | Item | Value |
 |---|---|
-| Firmware version | **v1.0.x baseline (unversioned; README changelog is the record)** |
+| Firmware version | **SB-1 (unversioned; README changelog is the record)** |
 | Role | Bluetooth SPP **slave** (`CAR_ESP`, PIN `1234`); two-wheeled self-balancing robot |
-| Modes (9) | `BT ESP_SER ESP_CLI PATH OBS_US OBS_IR MAN AUTO 2WD1M` — **AUTO (PID balance) + BT are the real ones**; the rest are enum stubs that accept tokens but have no behavior |
+| Modes (9) | `BT ESP_SER ESP_CLI PATH OBS_US OBS_IR MAN AUTO 2WD1M` — registry: **BT + AUTO live**; `ESP_SER ESP_CLI PATH OBS_US OBS_IR MAN 2WD1M` COMING SOON (stub) |
 | Primary controllers | ESP remote (AUTO dashboard: PID/OUT/OFF tuning, calibration flow) + app remote screen (PID sliders) |
-| Safe behavior | failsafe motor stop after `FAILSAFE_TIMEOUT_MS` (3000 ms) without commands; boot restore of mode + speed from NVS; soft BT watchdog (2 min hard-restart window); voltage guard optional (`VOLTAGE_MONITOR_PIN`) |
+| Safe behavior | failsafe motor stop after `FAILSAFE_TIMEOUT_MS` (3000 ms) without commands (AUTO exempt while balancing); boot restore of mode + speed from NVS; soft BT watchdog (2 min hard-restart window); voltage guard optional (`VOLTAGE_MONITOR_PIN`) |
 | Persistence | Preferences ns `botcfg`: PID `kp/ki/kd/off/lastOut` + boot state `lastMode`/`lastSpeed` (debounced writes, background save task) |
-| Build | 1,131,435 B flash / 46,440 B RAM — `arduino-cli compile --fqbn esp32:esp32:esp32` (per README baseline) |
+| Build | **1,131,823 B flash / 46,440 B RAM — SB-1** (`arduino-cli compile --fqbn esp32:esp32:esp32`) |
 
 ## File map
 
@@ -33,8 +34,8 @@
 | `INDEX.md` | This file — snapshot + rules | Every session |
 | `TODO.md` | Actionable to-do list | Picking work |
 | `GUIDE.md` | Fleet role, capability matrix, roadmap | Planning work |
-| `CATALOG.md` | *(pending)* hardware pins, protocol, persistence keys — `../Readme.md` holds these until written | Touching hardware/protocol |
-| `DEVICE-TESTS.md` | *(pending)* device round records (created at first flash round) | Testing |
+| `CATALOG.md` | ✅ SB-6 — pins, registry (BT+AUTO live), protocol incl. R-4 NACK, persistence keys | Touching hardware/protocol |
+| `DEVICE-TESTS.md` | ✅ SB-7 template created 2026-09-14 — remote-first R1 (Stages A–D) ready to fill | Testing |
 
 ## Rules of use
 

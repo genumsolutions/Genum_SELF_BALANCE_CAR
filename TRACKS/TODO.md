@@ -34,9 +34,10 @@
 - [x] **SB-6 · TRACKS CATALOG.md** ✅ created 2026-09-14 — pin map, registry table
       (live/stub), command protocol (incl. R-4 NACK), dependencies, constants,
       persistence keys, in the fleet quick-scan format.
-- [ ] **SB-7 · Device-test round record** — create `DEVICE-TESTS.md` at the first
-      flash round (format: remote-first, stages + V-gates, like the wireless car's R1/R3).
-      ⏳ **Owner: flash + device round required.**
+- [x] **SB-7 · Test-round template** ✅ created 2026-09-14 — `DEVICE-TESTS.md` in the
+      fleet format (remote-first R1: Stages A flash+pairing / B remote (AUTO dashboard,
+      calibration, gating, NACK) / C app PID panel / D failsafe+stability, SB-V gates).
+      ⏳ **Owner: fill results at the first flash round.**
 
 ## Done
 
