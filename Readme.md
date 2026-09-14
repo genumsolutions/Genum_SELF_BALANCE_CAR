@@ -9,12 +9,22 @@ A modular ESP32 two-wheeled self‑balancing robot using an MPU6050 IMU, PID con
 | Board       | ESP32 Dev Module (`esp32:esp32:esp32`, Arduino core 3.3.11)|
 | Language    | Arduino C++ (sketch + `.h`/`.cpp` modules)                 |
 | Libraries   | U8g2 (SH1106 OLED); BluetoothSerial + Preferences (ESP32 core); MPU6050 (I2C, `Wire`) |
-| Last build  | 1,131,435 B flash, 46,440 B RAM — compiles clean           |
+| Last build  | 1,131,823 B flash (86%), 46,440 B RAM — compiles clean           |
 | Build tool  | `arduino-cli compile --fqbn esp32:esp32:esp32`             |
 | Bluetooth   | Classic SPP slave (`ESP_SPP_SEC_NONE`), pairing PIN `"1234"` (`BT_PAIR_PIN` in `Config.h`) |
 
 ## Changelog
 
+- **2026-09-14 — SB-1 (stub registry) + R-4 NACK:** the mode set is now a
+  registry (`ModeEntry`/`MODE_REGISTRY` in `ModeManager.h`); `modeToCommandToken`
+  /`modeToString` are registry-driven and `sendState()` appends `;CAP=STUB` for
+  stub modes. Drive + `SPD<n>`/`#<n>` gating moved to accepted-command paths;
+  failsafe refresh happens only on accepted commands; the failsafe/stub OLED
+  frame is a clean `COMING SOON`. Live modes: **BT + AUTO**. Unknown mode
+  tokens now reply `NACK;E=UNKNOWN_MODE;ARG=<token>` when connected (fleet
+  protocol, remote R-4). Wire token for BT drive stays **`BT`** (this car has
+  no 4WD mode — X-8 renamed only the 4WD car's token to `4WD4M`). Compile:
+  **1,131,823 B (86%) — clean.**
 - **2026-08-11/12 — Bluetooth + state fixes:**
   - `BluetoothComm::begin()` now calls `SerialBT.setPin("1234", 4)` so the
     non-secure SPP server can answer the remote's pairing PIN request.

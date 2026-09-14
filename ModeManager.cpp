@@ -121,20 +121,36 @@ ModeManager::Mode ModeManager::mapModeTypeToMode(ModeType mt) {
   }
 }
 
-// Canonical command tokens expected by the remote (MODE_CMDS[] on the remote).
-const char* ModeManager::modeToCommandToken(Mode m) {
-  switch (m) {
-    case Mode::BT:      return "BT";
-    case Mode::SERVER:  return "ESP_SER";
-    case Mode::CLIENT:  return "ESP_CLI";
-    case Mode::PATH:    return "PATH";
-    case Mode::OBS_US:  return "OBS_US";
-    case Mode::OBS_IR:  return "OBS_IR";
-    case Mode::MANUAL:  return "MAN";
-    case Mode::AUTO:    return "AUTO";
-    case Mode::M2WD1M:  return "2WD1M";
-    default:            return "BT";
+// ---- Mode registry (SB-1: fleet-standard, mirrors wireless car D-2) ----
+// token = canonical protocol token (MODE_CMDS[] parity with the ESP remote).
+// Capability flags:
+//   acceptsDrive  = mode accepts F/B/L/R/S direction letters (driving mode)
+//   isStub        = registered placeholder — announced via STATE ;CAP=STUB so
+//                   clients show COMING SOON from car truth.
+//   runsAutonomous = command silence is normal (failsafe exemption)
+// Live modes: BT + AUTO only (all others are stub-only for this car).
+const ModeManager::ModeEntry ModeManager::MODE_REGISTRY[ModeManager::MODE_COUNT] = {
+  //                    token     display            sgn   auto  drive stub  btDrive
+  { Mode::BT,     "BT",        "BLUETOOTH",      false, false, true,  false, true  },
+  { Mode::SERVER, "ESP_SER",   "SERVER",         false, false, false, true,  false },
+  { Mode::CLIENT, "ESP_CLI",   "CLIENT",         false, false, false, true,  false },
+  { Mode::PATH,   "PATH",      "PATH",           false, true,  false, true,  false },
+  { Mode::OBS_US, "OBS_US",    "OBSTACLE(US)",   false, true,  false, true,  false },
+  { Mode::OBS_IR, "OBS_IR",    "OBSTACLE(IR)",   false, true,  false, true,  false },
+  { Mode::MANUAL, "MAN",       "MANUAL",         false, false, false, true,  false },
+  { Mode::AUTO,   "AUTO",      "AUTONOMOUS",     false, true,  true,  false, true  },
+  { Mode::M2WD1M, "2WD1M",     "2WD1M",          true,  false, false, true,  true  },
+};
+
+const ModeManager::ModeEntry& ModeManager::registryFor(Mode m) {
+  for (int i = 0; i < MODE_COUNT; ++i) {
+    if (MODE_REGISTRY[i].mode == m) return MODE_REGISTRY[i];
   }
+  return MODE_REGISTRY[0];
+}
+
+const char* ModeManager::modeToCommandToken(Mode m) {
+  return registryFor(m).token;
 }
 
 // -----------------------------
@@ -192,18 +208,7 @@ ModeManager::~ModeManager() {
 }
 
 const char* ModeManager::modeToString(Mode m) {
-  switch (m) {
-    case Mode::BT: return "BLUETOOTH";
-    case Mode::SERVER: return "SERVER";
-    case Mode::CLIENT: return "CLIENT";
-    case Mode::PATH: return "PATH";
-    case Mode::OBS_US: return "OBSTACLE(US)";
-    case Mode::OBS_IR: return "OBSTACLE(IR)";
-    case Mode::MANUAL: return "MANUAL";
-    case Mode::AUTO: return "AUTONOMOUS";
-    case Mode::M2WD1M: return "2WD1M";
-    default: return "UNKNOWN";
-  }
+  return registryFor(m).displayName;
 }
 
 void ModeManager::setComm(CommInterface* newComm) { if (newComm) comm_ = newComm; }
@@ -434,14 +439,18 @@ void ModeManager::buildAndSendExtraBuf() {
 }
 
 // Authoritative state announcement understood by the remote
-// (STATE;MODE=<token>;SPD=<speed>;STATUS=<status>).
+// (STATE;MODE=<token>;SPD=<speed>;STATUS=<status>[;CAP=STUB]).
+// SB-1: stub modes append ;CAP=STUB so the remote's R-10 and app's A-7
+// reflect car truth (COMING SOON from the car, not from client-side tables).
 void ModeManager::sendState() {
   if (!comm_ || !comm_->connected()) return;
 
+  const bool stub = isCurrentModeStub();
   char buf[128];
-  snprintf(buf, sizeof(buf), "STATE;MODE=%s;SPD=%d;STATUS=%s\n",
+  snprintf(buf, sizeof(buf), "STATE;MODE=%s;SPD=%d;STATUS=%s%s\n",
            modeToCommandToken(currentMode_), static_cast<int>(speed_),
-           statusText_[0] ? statusText_ : "-");
+           statusText_[0] ? statusText_ : "-",
+           stub ? ";CAP=STUB" : "");
   comm_->write(buf, strlen(buf));
 }
 
@@ -596,9 +605,10 @@ void ModeManager::handleCommand(const char* cmdC) {
   trimWhitespace(cmdBuf);
   if (cmdBuf[0] == '\0') return;
 
-  lastCommandTimeMs_ = nowFn_();
-  failsafeActive_ = false;
-  readyDisplayed_ = false;
+  // SB-1/W-13: failsafe clock refresh moved to each ACCEPTED command path.
+  // Rejected commands (drive in stub/non-drive modes) must NOT reset the
+  // clock — the idle timeout must still fire so failsafe stops the motors.
+  // 'S' (stop) is always accepted (safe in every mode).
 
   if (strncasecmp(cmdBuf, "CFG;", 4) == 0) {
     memmove(cmdBuf, cmdBuf + 4, strlen(cmdBuf + 4) + 1);
@@ -610,11 +620,20 @@ void ModeManager::handleCommand(const char* cmdC) {
     return;
   }
 
+  const bool modeAcceptsDrive = registryFor(currentMode_).acceptsDrive;
+
   // ---- 2WD1M mode: signed SPD / SERVO drive commands (before token parsing,
-  //      because "SPD<n>" must reach the drive handler, not the speed setter) ----
-  if (currentMode_ == Mode::M2WD1M) {
-    bool handled = g_2wd1mHandler.handleCommand(cmdBuf, motor_, speed_, this);
-    if (handled) return;
+  //      because "SPD<n>" must reach the drive handler, not the speed setter).
+  //      SB-1: skipped in stub modes — a coming-soon mode must not drive.
+  //      T-29: BT transport drives 2WD1M only where registry says acceptsBtDrive. ----
+  if (currentMode_ == Mode::M2WD1M && !isCurrentModeStub()) {
+    if (registryFor(currentMode_).acceptsBtDrive &&
+        g_2wd1mHandler.handleCommand(cmdBuf, motor_, speed_, this)) {
+      lastCommandTimeMs_ = nowFn_();
+      failsafeActive_ = false;
+      readyDisplayed_ = false;
+      return;
+    }
   }
   // -------------------------------------------------------------------------------
 
@@ -622,12 +641,27 @@ void ModeManager::handleCommand(const char* cmdC) {
   if (strcasestr_simple(cmdBuf, "Kp") || strcasestr_simple(cmdBuf, "Ki") ||
       strcasestr_simple(cmdBuf, "Kd") || strcasestr_simple(cmdBuf, "OFF") ||
       strcasestr_simple(cmdBuf, "OUT") || strcasestr_simple(cmdBuf, "SPD")) {
+    // SB-1: SPD<n> (non-zero) refused in stub modes; SPD0 keeps its safe-stop.
+    if (strncasecmp(cmdBuf, "SPD", 3) == 0) {
+      int stubProbe = atoi(cmdBuf + 3);
+      if (stubProbe != 0 && isCurrentModeStub()) {
+        snprintf(statusText_, STATUS_TEXT_LEN, "COMING SOON");
+        if (oled_) oled_->draw(statusText_, speed_, isConnectedNow(), modeToString(currentMode_), extraInfo_);
+        return;
+      }
+    }
+    lastCommandTimeMs_ = nowFn_();
+    failsafeActive_ = false;
+    readyDisplayed_ = false;
     handleIncomingPayload(cmdBuf);
     return;
   }
 
   // PID: legacy full command
   if (strncmp(cmdBuf, "PID:", 4) == 0) {
+    lastCommandTimeMs_ = nowFn_();
+    failsafeActive_ = false;
+    readyDisplayed_ = false;
     float kp = 0.0f, ki = 0.0f, kd = 0.0f;
     if (sscanf(cmdBuf + 4, "KP=%f,KI=%f,KD=%f", &kp, &ki, &kd) == 3 ||
         sscanf(cmdBuf + 4, "%f,%f,%f", &kp, &ki, &kd) == 3) {
@@ -657,6 +691,9 @@ void ModeManager::handleCommand(const char* cmdC) {
 
   // Calibration
   if (strncmp(cmdBuf, "CAL:OFFSET", 10) == 0) {
+    lastCommandTimeMs_ = nowFn_();
+    failsafeActive_ = false;
+    readyDisplayed_ = false;
     if (autoControl_) {
       snprintf(statusText_, STATUS_TEXT_LEN, "Calibrating...");
       if (oled_) oled_->draw(statusText_, speed_, isConnectedNow(), modeToString(currentMode_), extraInfo_);
@@ -682,6 +719,9 @@ void ModeManager::handleCommand(const char* cmdC) {
 
   // GET:PID
   if (strncmp(cmdBuf, "GET:PID", 7) == 0) {
+    lastCommandTimeMs_ = nowFn_();
+    failsafeActive_ = false;
+    readyDisplayed_ = false;
     if (comm_ && comm_->connected() && autoControl_) {
       if (!autoControl_->isParamsInitialized()) {
         const char* reply = "NO_PARAMS\n";
@@ -703,18 +743,26 @@ void ModeManager::handleCommand(const char* cmdC) {
     return;
   }
 
-  // MODE_*
+  // MODE_* — mode tokens are always accepted (even stub modes — switching into
+  // a stub is valid; the car shows COMING SOON and refuses drive). Refresh failsafe.
   if (strncmp(cmdBuf, "MODE_", 5) == 0) {
+    lastCommandTimeMs_ = nowFn_();
+    failsafeActive_ = false;
+    readyDisplayed_ = false;
     setModeFromString(cmdBuf + 5);
     return;
   }
 
-  // ---- Delegate legacy single-char and SPD handling to 4WD4M when in BT mode ----
+  // ---- Delegate legacy single-char and SPD handling to 4WD4M when in BT mode.
+  //      SB-1: gate on acceptsBtDrive + not-stub (BT live mode satisfies both). ----
   static FourWD4M g_4wdHandler;
   if (currentMode_ == Mode::BT) {
-    bool handled = g_4wdHandler.handleCommand(cmdBuf, motor_, speed_, this);
+    bool mayDrive = registryFor(currentMode_).acceptsBtDrive && !isCurrentModeStub();
+    bool handled = mayDrive && g_4wdHandler.handleCommand(cmdBuf, motor_, speed_, this);
     if (handled) {
-      // If handled, update OLED throttle timing similar to original behavior
+      lastCommandTimeMs_ = nowFn_();
+      failsafeActive_ = false;
+      readyDisplayed_ = false;
       uint32_t now = nowFn_();
       if (now - lastOledMs_ >= OLED_MOVE_INTERVAL_MS) {
         lastOledMs_ = now;
@@ -724,7 +772,10 @@ void ModeManager::handleCommand(const char* cmdC) {
   }
   // ---------------------------------------------------------------------------
 
-  // Fallback: try to set mode from string
+  // Fallback: try to set mode from string (bare tokens from app/remote)
+  lastCommandTimeMs_ = nowFn_();
+  failsafeActive_ = false;
+  readyDisplayed_ = false;
   setModeFromString(cmdBuf);
 }
 
@@ -758,15 +809,17 @@ void ModeManager::checkFailsafe() {
   }
   if (failsafeActive_ && (now - failsafeStartMs_ > 1500)) {
     failsafeActive_ = false;
-    if (currentMode_ == Mode::BT) {
-      snprintf(statusText_, STATUS_TEXT_LEN, " !!! Ready !!! ");
-      if (oled_) {
-        currentTelemetry_.clearRuntimeOnly();
-        if (currentMode_ == Mode::AUTO) buildAndSendExtraBuf();
-        else oled_->draw(statusText_, 0, isConnectedNow(), modeToString(currentMode_), extraInfo_);
-      }
+    // SB-1/T-27: stub modes show clean "COMING SOON" (no suffix — top bar
+    // already carries mode + link info). Live modes show "Ready".
+    if (isCurrentModeStub()) {
+      snprintf(statusText_, STATUS_TEXT_LEN, "COMING SOON");
     } else {
-      if (oled_) oled_->draw("COMING SOON...", 0, isConnectedNow(), modeToString(currentMode_), extraInfo_);
+      snprintf(statusText_, STATUS_TEXT_LEN, " !!! Ready !!! ");
+    }
+    if (oled_) {
+      currentTelemetry_.clearRuntimeOnly();
+      if (currentMode_ == Mode::AUTO) buildAndSendExtraBuf();
+      else oled_->draw(statusText_, 0, isConnectedNow(), modeToString(currentMode_), extraInfo_);
     }
     readyDisplayed_ = true;
   }
@@ -903,16 +956,27 @@ void ModeManager::setModeFromString(const char* modeStr) {
   trimWhitespace(tmp);
   for (char* p = tmp; *p; ++p) *p = toupper((unsigned char)*p);
 
-  if (strcmp(tmp, "BT") == 0) { setMode(Mode::BT); return; }
-  if (strcmp(tmp, "ESP_SER") == 0) { setMode(Mode::SERVER); return; }
-  if (strcmp(tmp, "PATH") == 0) { setMode(Mode::PATH); return; }
-  if (strcmp(tmp, "OBS_US") == 0) { setMode(Mode::OBS_US); return; }
-  if (strcmp(tmp, "OBS_IR") == 0) { setMode(Mode::OBS_IR); return; }
-  if (strcmp(tmp, "MAN") == 0) { setMode(Mode::MANUAL); return; }
-  if (strcmp(tmp, "AUTO") == 0) { setMode(Mode::AUTO); return; }
-  if (strcmp(tmp, "ESP_CLI") == 0) { setMode(Mode::CLIENT); return; }
-  if (strcmp(tmp, "2WD1M") == 0) { setMode(Mode::M2WD1M); return; }
+  // SB-1: registry-driven token match (replaces the switch-chain).
+  for (int i = 0; i < MODE_COUNT; ++i) {
+    if (strcmp(tmp, MODE_REGISTRY[i].token) == 0) {
+      setMode(MODE_REGISTRY[i].mode);
+      return;
+    }
+  }
+
+  // X-8 permanent legacy alias: pre-v1.5.0 controllers may still send "BT" for
+  // this car's Bluetooth mode. Receivers accept both tokens forever.
+  if (strcmp(tmp, "BT") == 0) {
+    setMode(Mode::BT);
+    return;
+  }
 
   snprintf(statusText_, STATUS_TEXT_LEN, "Unknown mode: %s", modeStr);
   if (oled_) oled_->draw(statusText_, speed_, isConnectedNow(), modeToString(currentMode_), extraInfo_);
+  // SB-1/R-4: explicit fleet NACK so the remote surfaces "Not supported by car".
+  if (comm_ && comm_->connected()) {
+    char nack[96];
+    snprintf(nack, sizeof(nack), "NACK;E=UNKNOWN_MODE;ARG=%s\n", modeStr);
+    comm_->write(nack, strlen(nack));
+  }
 }

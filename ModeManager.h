@@ -61,6 +61,23 @@ public:
   // Mapping helper (moved here from ModeMapping)
   static Mode mapModeTypeToMode(ModeType mt);
 
+  // ---- Mode registry (fleet-standard, mirrors wireless car D-2) ----
+  // One entry per mode: canonical token, display name, capability flags.
+  // Live modes (isStub=false) are the ONLY ones that accept drive commands.
+  struct ModeEntry {
+    Mode mode;
+    const char* token;       // canonical protocol token (remote MODE_CMDS[] parity)
+    const char*displayName;  // human-readable (OLED only, never protocol)
+    bool usesSignedSpd;      // accepts signed SPD±255 (2WD1M-style handler)
+    bool runsAutonomous;     // command silence is normal (failsafe exemption)
+    bool acceptsDrive;       // accepts F/B/L/R/S direction letters
+    bool isStub;             // registered stub — announced via STATE ;CAP=STUB + JSON "stub":true
+    bool acceptsBtDrive;     // Bluetooth transport may DRIVE this mode
+  };
+  static const ModeEntry MODE_REGISTRY[MODE_COUNT];
+  static const ModeEntry& registryFor(Mode m);
+  bool isCurrentModeStub() const { return registryFor(currentMode_).isStub; }
+
 private:
   // helpers
   static const char* modeToString(Mode m);
