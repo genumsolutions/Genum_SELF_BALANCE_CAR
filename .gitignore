@@ -1,0 +1,18 @@
+# ---- Secrets (NEVER commit) ----
+# WiFi credentials / any provisioned secrets live only in local files.
+secrets.h
+
+# ---- Arduino / build artifacts ----
+build/
+build.*/
+*.hex
+*.bin
+*.elf
+*.map
+compile_commands.json
+.cache/
+
+# ---- OS noise ----
+Thumbs.db
+.DS_Store
+desktop.ini
