@@ -9,12 +9,19 @@ A modular ESP32 two-wheeled self‑balancing robot using an MPU6050 IMU, PID con
 | Board       | ESP32 Dev Module (`esp32:esp32:esp32`, Arduino core 3.3.11)|
 | Language    | Arduino C++ (sketch + `.h`/`.cpp` modules)                 |
 | Libraries   | U8g2 (SH1106 OLED); BluetoothSerial + Preferences (ESP32 core); MPU6050 (I2C, `Wire`) |
-| Last build  | 1,132,383 B flash (86%), 46,448 B RAM — compiles clean           |
+| Last build  | 1,132,727 B flash (86%), 46,448 B RAM — compiles clean           |
 | Build tool  | `arduino-cli compile --fqbn esp32:esp32:esp32`             |
 | Bluetooth   | Classic SPP slave (`ESP_SPP_SEC_NONE`), pairing PIN `"1234"` (`BT_PAIR_PIN` in `Config.h`) |
 
 ## Changelog
 
+- **2026-09-15 — device-round-3 (SB-9/SB-10/SB-11):** 4WD4M/2WD1M dashboard body
+  shifted **one grid row up** (Status/Speed/BT on rows 0..2, owner report "bring them
+  up"); `Config.h` gains fleet metadata (`FW_NAME "Self Balance Car"`,
+  `FW_VERSION 1.1.0`, `FW_VENDOR "GENUM SOLUTIONS PVT. LTD."`); boot splash now shows
+  name + version + vendor (mirrors the remote greeting) and the OLED H1 renders the
+  project name from metadata; WIP mark is now `WORK IN PROGRESS`, single-line, via the
+  fleet font cascade. No drive/mode/registry/protocol changes.
 - **2026-09-15 — allow-all/mark (owner decision):** all 9 tokens are selectable from
   any controller; the car accepts every mode and renders its own frame. Live modes:
   **4WD4M** (BT-drive wire token; legacy `BT` alias kept) + **AUTO**; the other 7

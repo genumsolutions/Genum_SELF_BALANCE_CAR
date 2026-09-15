@@ -50,6 +50,28 @@
       the AUTO live dashboard unchanged. NO behaviour/drive change — OLED-only.
       ⏳ Owner: flash + visual confirm next device round.
 
+## Device-round-3 (owner test report 2026-09-15) — NOTE LOGGED
+
+> Full run sheet: `guide/DEVICE-ROUND-3-2026-09-15.md`. Owner rule: docs BEFORE code —
+> this section is the SB part of the round-3 note. Scope freeze: OLED + Config metadata
+> only, no drive/mode/registry/protocol changes.
+
+- [x] **SB-9 — 4WD4M body one line too low** — owner report: "you shifted all three line
+      from the status line, bring them up." The 4WD4M/2WD1M dashboard draws
+      Status/Speed/BT at `lineBaseline[1..3]`, leaving grid row 0 blank and pushing all
+      three rows down one line (and row 4 bottom below `usableBottom`). Fix: draw on
+      `lineBaseline[0..2]`; keep signal bars at `bodyBottom-2`.
+      ✅ IMPLEMENTED 2026-09-15 — compile PASSED 1,132,727 B (86%) / RAM 46,448 B; DEVICE
+      VERIFY PENDING.
+- [x] **SB-10 — Metadata + vendor splash** — `Config.h` gains `FW_NAME "Self Balance Car"`
+      (folder-derived), `FW_VERSION`, `FW_VENDOR "GENUM SOLUTIONS PVT. LTD."`; boot splash
+      shows name + version + vendor (mirror the remote greeting); OLED H1 renders from the
+      project name metadata. ✅ IMPLEMENTED 2026-09-15 (v1.1.0) — compile PASSED.
+- [x] **SB-11 — Mark parity + WIP wording** — unified phrases `COMING SOON` / `WORK IN
+      PROGRESS` with the fleet font cascade (9x18B → 6x13B → 5x8; WIP is single-line and
+      lands the largest font that fits). ✅ IMPLEMENTED 2026-09-15 (v1.1.0) — compile
+      PASSED.
+
 ## Done
 
 - [x] **2026-09-14 · Repo initialized** — `genumsolutions/Genum_SELF_BALANCE_CAR`

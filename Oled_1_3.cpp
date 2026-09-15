@@ -34,17 +34,23 @@ bool Oled_1_3::begin() {
   u8g2->begin();
   u8g2->enableUTF8Print();
 
-  const char* splash = "Let's Go ...";
-  u8g2->setFont(u8g2_font_6x13B_tr);
-  int sw = u8g2->getStrWidth(splash);
-  int fh = u8g2->getMaxCharHeight();
-  int sx = (SCREEN_W - sw) / 2;
-  int sy = (SCREEN_H + fh) / 2;
+  // SB-10: boot splash mirrors the remote greeting — name + version + vendor.
   u8g2->clearBuffer();
   u8g2->setDrawColor(1);
-  u8g2->drawStr(sx < 0 ? 0 : sx, sy, splash);
+  u8g2->setFont(u8g2_font_6x13B_tr);
+  int sw = u8g2->getStrWidth(FW_NAME);
+  int fh = u8g2->getMaxCharHeight();
+  int sx = (SCREEN_W - sw) / 2;
+  u8g2->drawStr(sx < 0 ? 0 : sx, 14, FW_NAME);
+  char verBuf[40];
+  snprintf(verBuf, sizeof(verBuf), "v%s", FW_VERSION);
+  u8g2->setFont(u8g2_font_5x8_tr);
+  int vw = u8g2->getStrWidth(verBuf);
+  u8g2->drawStr((SCREEN_W - vw) / 2, 26, verBuf);
+  int vendW = u8g2->getStrWidth(FW_VENDOR);
+  u8g2->drawStr(vendW <= SCREEN_W ? (SCREEN_W - vendW) / 2 : 0, 37, FW_VENDOR);
   u8g2->sendBuffer();
-  delay(200);
+  delay(1400);
 
   u8g2->clearBuffer();
   u8g2->setDrawColor(1);
@@ -174,9 +180,9 @@ void Oled_1_3::redrawNow(int speed, bool connected) {
     }
   }
 
-  // Header
+  // Header (SB-10: renders the folder-derived project name from metadata)
   u8g2->setFont(fontH1);
-  const char* h1Text = "SELF-BALANCE CAR";
+  const char* h1Text = FW_NAME;
   int h1W = u8g2->getStrWidth(h1Text);
   int h1X = (SCREEN_W - h1W) / 2;
   if (h1X < 0) h1X = 0;
@@ -201,8 +207,8 @@ void Oled_1_3::redrawNow(int speed, bool connected) {
 
   u8g2->setFont(fontBody);
 
-  // T-18 / 2026-09-15: stub modes always render COMING SOON, WIP modes
-  // render IN PROGRESS — regardless of the mode's dashboard layout.
+  // Round-3 (SB-11): stub modes always render COMING SOON, WIP modes render
+  // WORK IN PROGRESS — regardless of the mode's dashboard layout.
   // The frame+header above are always drawn; this replaces the body only.
   if (modeIsStub_) {
     const char* cs = "COMING SOON";
@@ -232,22 +238,19 @@ void Oled_1_3::redrawNow(int speed, bool connected) {
   }
 
   if (modeIsWip_) {
-    const char* wip = "IN PROGRESS";
-    u8g2->setFont(u8g2_font_9x18B_tr);
-    int wipW = u8g2->getStrWidth(wip);
-    int wipH = u8g2->getMaxCharHeight();
-    int wipY = bodyTop + (bodyHeight / 2) + (wipH / 2);
-    if (wipW <= usableW && (wipY + 1) <= usableBottom) {
-      int wipX = (SCREEN_W - wipW) / 2;
-      u8g2->drawStr(wipX, wipY, wip);
-    } else {
-      u8g2->setFont(u8g2_font_6x13B_tr);
-      wipW = u8g2->getStrWidth(wip);
-      wipH = u8g2->getMaxCharHeight();
+    // SB-11: single-line WIP, fleet cascade — pick the largest font that fits.
+    const char* wip = "WORK IN PROGRESS";
+    const uint8_t* fonts[3] = { u8g2_font_9x18B_tr, u8g2_font_6x13B_tr, u8g2_font_5x8_tr };
+    int wipX = 0, wipY = 0;
+    for (int f = 0; f < 3; ++f) {
+      u8g2->setFont(fonts[f]);
+      int wipW = u8g2->getStrWidth(wip);
+      int wipH = u8g2->getMaxCharHeight();
       wipY = bodyTop + (bodyHeight / 2) + (wipH / 2);
-      int wipX = (SCREEN_W - wipW) / 2;
-      u8g2->drawStr(wipX, wipY, wip);
+      wipX = (SCREEN_W - wipW) / 2;
+      if (wipW <= usableW && (wipY + 1) <= usableBottom) break;
     }
+    u8g2->drawStr(wipX, wipY, wip);
     u8g2->sendBuffer();
     return;
   }
@@ -276,7 +279,7 @@ void Oled_1_3::redrawNow(int speed, bool connected) {
     if (statusW <= usableW) {
       char line2[STATUS_BUF_LEN + 32];
       snprintf(line2, sizeof(line2), "Status : %s", statusDisplay);
-      u8g2->drawStr(leftX, lineBaseline[1], line2);
+      u8g2->drawStr(leftX, lineBaseline[0], line2);
     } else {
       uint32_t t = millis();
       const int scrollPeriodMin = 40;
@@ -289,13 +292,13 @@ void Oled_1_3::redrawNow(int speed, bool connected) {
       if (totalW <= 0) totalW = 1;
       int offset = (int)((t / scrollPeriod) % totalW);
       int x1 = leftX - offset;
-      u8g2->drawStr(x1, lineBaseline[1], statusDisplay);
-      u8g2->drawStr(x1 + totalW, lineBaseline[1], statusDisplay);
+      u8g2->drawStr(x1, lineBaseline[0], statusDisplay);
+      u8g2->drawStr(x1 + totalW, lineBaseline[0], statusDisplay);
     }
 
     char line3[32];
     snprintf(line3, sizeof(line3), "Speed  : %d", speed);
-    u8g2->drawStr(leftX, lineBaseline[2], line3);
+    u8g2->drawStr(leftX, lineBaseline[1], line3);
 
     char line4[40];
     if (strcmp(modeBuf, "2WD1M") == 0) {
@@ -309,7 +312,7 @@ void Oled_1_3::redrawNow(int speed, bool connected) {
     } else {
       snprintf(line4, sizeof(line4), "BT Connected : %s", connected ? "YES" : "NO");
     }
-    u8g2->drawStr(leftX, lineBaseline[3], line4);
+    u8g2->drawStr(leftX, lineBaseline[2], line4);
 
     float kp, ki, kd, offVal;
     int outVal, pct;

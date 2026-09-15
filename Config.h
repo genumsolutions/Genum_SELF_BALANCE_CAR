@@ -5,6 +5,13 @@
 #include <cstdint>
 
 // -----------------------------
+// Project Metadata
+// -----------------------------
+static constexpr const char* FW_NAME = "Self Balance Car";
+static constexpr const char* FW_VERSION = "1.1.0";
+static constexpr const char* FW_VENDOR = "GENUM SOLUTIONS PVT. LTD.";
+
+// -----------------------------
 // Bluetooth Configuration
 // -----------------------------
 static constexpr const char* BT_DEVICE_NAME = "CAR_ESP";
