@@ -39,6 +39,17 @@
       calibration, gating, NACK) / C app PID panel / D failsafe+stability, SB-V gates).
       ⏳ **Owner: fill results at the first flash round.**
 
+## P3 — device-round-2 OLED fleet consistency (IMPLEMENTED 2026-09-15 — compile PASSED 86% = 1,132,487 B; DEVICE VERIFY PENDING)
+
+- [x] **SB-8 · OLED unified standard (fleet pass)** ✅ implemented 2026-09-15 (compile
+      PASSED 86% = 1,132,487 B) — `Oled_1_3.cpp` aligned with the fleet standard:
+      dynamic per-car H1 **`SELF-BALANCE CAR`** in bold `u8g2_font_6x13B_tr` +
+      underline separator, `Mode : <name>` H2 (`u8g2_font_6x10_tr`, 5x8 fallback) +
+      underline, computed body grid, dynamic COMING SOON / IN PROGRESS centering
+      (`u8g2_font_9x18B_tr` with fallbacks, no trailing dots). Splash, pin map and
+      the AUTO live dashboard unchanged. NO behaviour/drive change — OLED-only.
+      ⏳ Owner: flash + visual confirm next device round.
+
 ## Done
 
 - [x] **2026-09-14 · Repo initialized** — `genumsolutions/Genum_SELF_BALANCE_CAR`

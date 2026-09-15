@@ -108,8 +108,8 @@ void Oled_1_3::redrawNow(int speed, bool connected) {
   u8g2->setDrawColor(1);
   u8g2->drawFrame(0, 0, SCREEN_W, SCREEN_H);
 
-  const uint8_t* fontH1 = u8g2_font_6x10_tr;
-  const uint8_t* fontH2 = u8g2_font_5x8_tr;
+  const uint8_t* fontH1 = u8g2_font_6x13B_tr;
+  const uint8_t* fontH2 = u8g2_font_6x10_tr;
   const uint8_t* fontBody = u8g2_font_5x8_tr;
 
   u8g2->setFont(fontH1);
@@ -176,19 +176,25 @@ void Oled_1_3::redrawNow(int speed, bool connected) {
 
   // Header
   u8g2->setFont(fontH1);
-  const char* h1Text = "SELF-BALANCE BOT";
+  const char* h1Text = "SELF-BALANCE CAR";
   int h1W = u8g2->getStrWidth(h1Text);
   int h1X = (SCREEN_W - h1W) / 2;
   if (h1X < 0) h1X = 0;
   u8g2->drawStr(h1X, h1Baseline, h1Text);
+  u8g2->drawHLine(LEFT_MARGIN, h1Baseline + 2, usableW);
 
   u8g2->setFont(fontH2);
   char h2Buf[MODE_BUF_LEN + 24];
   snprintf(h2Buf, sizeof(h2Buf), "Mode : %s", (modeBuf && modeBuf[0]) ? modeBuf : "");
   int h2W = u8g2->getStrWidth(h2Buf);
+  if (h2W > usableW) {
+    u8g2->setFont(u8g2_font_5x8_tr);
+    h2W = u8g2->getStrWidth(h2Buf);
+  }
   int h2X = (SCREEN_W - h2W) / 2;
   if (h2X < 1) h2X = 1;
   u8g2->drawStr(h2X, h2Baseline, h2Buf);
+  u8g2->drawHLine(LEFT_MARGIN, h2Baseline + 2, usableW);
 
   int leftX = LEFT_MARGIN;
   int rightX = LEFT_MARGIN + (usableW * 55) / 100;
@@ -199,7 +205,7 @@ void Oled_1_3::redrawNow(int speed, bool connected) {
   // render IN PROGRESS — regardless of the mode's dashboard layout.
   // The frame+header above are always drawn; this replaces the body only.
   if (modeIsStub_) {
-    const char* cs = "COMING SOON...";
+    const char* cs = "COMING SOON";
     u8g2->setFont(u8g2_font_9x18B_tr);
     int csW = u8g2->getStrWidth(cs);
     int csH = u8g2->getMaxCharHeight();
@@ -389,7 +395,7 @@ void Oled_1_3::redrawNow(int speed, bool connected) {
 
   // Default "coming soon" view
   {
-    const char* cs = "COMING SOON...";
+    const char* cs = "COMING SOON";
     u8g2->setFont(u8g2_font_9x18B_tr);
     int csW = u8g2->getStrWidth(cs);
     int csH = u8g2->getMaxCharHeight();
