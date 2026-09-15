@@ -32,7 +32,7 @@
 | Primary controllers | ESP remote (AUTO dashboard: PID/OUT/OFF tuning, calibration flow) + app remote screen (PID sliders) |
 | Safe behavior | failsafe motor stop after `FAILSAFE_TIMEOUT_MS` (3000 ms) without commands (AUTO exempt while balancing); boot restore of mode + speed from NVS; soft BT watchdog (2 min hard-restart window); voltage guard optional (`VOLTAGE_MONITOR_PIN`) |
 | Persistence | Preferences ns `botcfg`: PID `kp/ki/kd/off/lastOut` + boot state `lastMode`/`lastSpeed` (debounced writes, background save task) |
-| Build | **1,132,383 B flash / 46,448 B RAM — allow-all/mark (2026-09-15)** (`arduino-cli compile --fqbn esp32:esp32:esp32`) |
+| Build | **1,132,727 B flash (86%) / 46,448 B RAM (14%) — v1.1.0 + SB-9..SB-11 (device-round-3: fleet row-up body + metadata/vendor splash + fleet-bold mark cascade), `arduino-cli compile --fqbn esp32:esp32:esp32`** |
 
 ## File map
 
