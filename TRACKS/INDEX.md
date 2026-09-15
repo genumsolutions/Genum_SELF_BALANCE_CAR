@@ -10,7 +10,7 @@
 > (BT-drive wire token, legacy `BT` alias) + **AUTO**; the other 7 render a named
 > `COMING SOON` frame and refuse drive; availability truth broadcast as
 > `CAPS;4WD4M:LIVE;…;2WD1M:CS` on connect + mode change (retired `CAP=STUB`).
-> Compile PASSED: **1,132,415 B (86%)** / RAM 46,440 B. Device round folds into
+> Compile PASSED: **1,132,383 B (86%)** / RAM 46,448 B. Device round folds into
 > FLASH-CHECKLIST-2026-09-15.
 >
 > ✅ **2026-09-14:** repo created (`genumsolutions/Genum_SELF_BALANCE_CAR`, private,
@@ -18,7 +18,7 @@
 > live **BT + AUTO**, the other 7 announce `;CAP=STUB` and render a clean
 > `COMING SOON` frame; drive gating on accepted paths; R-4 **NACK**
 > (`NACK;E=UNKNOWN_MODE;ARG=<token>`) on unknown tokens. Compile PASSED:
-> **1,131,823 B (86%)** / 46,440 B RAM.
+> **1,131,823 B (86%)** / 46,448 B RAM.
 >
 > The fleet's protocol source of truth (`STATE;MODE=..;SPD=..`, `TEL;Kp:..`…,
 > `MODE_CMDS[]` tokens) was originally built against THIS car's ModeManager — the
@@ -32,7 +32,7 @@
 | Primary controllers | ESP remote (AUTO dashboard: PID/OUT/OFF tuning, calibration flow) + app remote screen (PID sliders) |
 | Safe behavior | failsafe motor stop after `FAILSAFE_TIMEOUT_MS` (3000 ms) without commands (AUTO exempt while balancing); boot restore of mode + speed from NVS; soft BT watchdog (2 min hard-restart window); voltage guard optional (`VOLTAGE_MONITOR_PIN`) |
 | Persistence | Preferences ns `botcfg`: PID `kp/ki/kd/off/lastOut` + boot state `lastMode`/`lastSpeed` (debounced writes, background save task) |
-| Build | **1,132,415 B flash / 46,440 B RAM — allow-all/mark (2026-09-15)** (`arduino-cli compile --fqbn esp32:esp32:esp32`) |
+| Build | **1,132,383 B flash / 46,448 B RAM — allow-all/mark (2026-09-15)** (`arduino-cli compile --fqbn esp32:esp32:esp32`) |
 
 ## File map
 

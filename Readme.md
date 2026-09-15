@@ -9,7 +9,7 @@ A modular ESP32 two-wheeled self‑balancing robot using an MPU6050 IMU, PID con
 | Board       | ESP32 Dev Module (`esp32:esp32:esp32`, Arduino core 3.3.11)|
 | Language    | Arduino C++ (sketch + `.h`/`.cpp` modules)                 |
 | Libraries   | U8g2 (SH1106 OLED); BluetoothSerial + Preferences (ESP32 core); MPU6050 (I2C, `Wire`) |
-| Last build  | 1,132,415 B flash (86%), 46,440 B RAM — compiles clean           |
+| Last build  | 1,132,383 B flash (86%), 46,448 B RAM — compiles clean           |
 | Build tool  | `arduino-cli compile --fqbn esp32:esp32:esp32`             |
 | Bluetooth   | Classic SPP slave (`ESP_SPP_SEC_NONE`), pairing PIN `"1234"` (`BT_PAIR_PIN` in `Config.h`) |
 
@@ -20,7 +20,7 @@ A modular ESP32 two-wheeled self‑balancing robot using an MPU6050 IMU, PID con
   **4WD4M** (BT-drive wire token; legacy `BT` alias kept) + **AUTO**; the other 7
   show a named `COMING SOON` frame and refuse drive (mode selection never rejected).
   `sendState()` now broadcasts **`CAPS;4WD4M:LIVE;…;2WD1M:CS`** on connect + mode
-  change (replaces `CAP=STUB`). Compile: **1,132,415 B (86%) — clean.**
+  change (replaces `CAP=STUB`). Compile: **1,132,383 B (86%) — clean.**
 - **2026-09-14 — SB-1 (stub registry) + R-4 NACK:** the mode set is now a
   registry (`ModeEntry`/`MODE_REGISTRY` in `ModeManager.h`); `modeToCommandToken`
   /`modeToString` are registry-driven and `sendState()` appends `;CAP=STUB` for
