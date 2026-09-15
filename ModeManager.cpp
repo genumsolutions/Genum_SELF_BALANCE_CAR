@@ -125,21 +125,23 @@ ModeManager::Mode ModeManager::mapModeTypeToMode(ModeType mt) {
 // token = canonical protocol token (MODE_CMDS[] parity with the ESP remote).
 // Capability flags:
 //   acceptsDrive  = mode accepts F/B/L/R/S direction letters (driving mode)
-//   isStub        = registered placeholder — announced via STATE ;CAP=STUB so
-//                   clients show COMING SOON from car truth.
+//   avail         = LIVE (functional now) / WIP (in progress) / CS (coming soon).
+//                   isStub()==true (WIP + CS) is announced via STATE ;CAP=STUB
+//                   AND the CAPS;... map so clients mark the mode but still
+//                   allow switching to it (the car renders COMING SOON).
 //   runsAutonomous = command silence is normal (failsafe exemption)
-// Live modes: BT + AUTO only (all others are stub-only for this car).
+// Live modes per owner matrix 2026-09-15: 4WD4M + AUTO only.
 const ModeManager::ModeEntry ModeManager::MODE_REGISTRY[ModeManager::MODE_COUNT] = {
-  //                    token     display            sgn   auto  drive stub  btDrive
-  { Mode::BT,     "BT",        "BLUETOOTH",      false, false, true,  false, true  },
-  { Mode::SERVER, "ESP_SER",   "SERVER",         false, false, false, true,  false },
-  { Mode::CLIENT, "ESP_CLI",   "CLIENT",         false, false, false, true,  false },
-  { Mode::PATH,   "PATH",      "PATH",           false, true,  false, true,  false },
-  { Mode::OBS_US, "OBS_US",    "OBSTACLE(US)",   false, true,  false, true,  false },
-  { Mode::OBS_IR, "OBS_IR",    "OBSTACLE(IR)",   false, true,  false, true,  false },
-  { Mode::MANUAL, "MAN",       "MANUAL",         false, false, false, true,  false },
-  { Mode::AUTO,   "AUTO",      "AUTONOMOUS",     false, true,  true,  false, true  },
-  { Mode::M2WD1M, "2WD1M",     "2WD1M",          true,  false, false, true,  true  },
+  //                    token     display            sgn   auto  drive avail       btDrive
+  { Mode::BT,     "4WD4M",   "4WD4M",          false, false, true,  ModeAvail::LIVE, true  },
+  { Mode::SERVER, "ESP_SER", "SERVER",         false, false, false, ModeAvail::CS,   false },
+  { Mode::CLIENT, "ESP_CLI", "CLIENT",         false, false, false, ModeAvail::CS,   false },
+  { Mode::PATH,   "PATH",    "PATH",           false, true,  false, ModeAvail::CS,   false },
+  { Mode::OBS_US, "OBS_US",  "OBSTACLE(US)",   false, true,  false, ModeAvail::CS,   false },
+  { Mode::OBS_IR, "OBS_IR",  "OBSTACLE(IR)",   false, true,  false, ModeAvail::CS,   false },
+  { Mode::MANUAL, "MAN",     "MANUAL",         false, false, false, ModeAvail::CS,   false },
+  { Mode::AUTO,   "AUTO",    "AUTONOMOUS",     false, true,  true,  ModeAvail::LIVE, true  },
+  { Mode::M2WD1M, "2WD1M",   "2WD1M",          true,  false, false, ModeAvail::CS,   true  },
 };
 
 const ModeManager::ModeEntry& ModeManager::registryFor(Mode m) {
@@ -151,6 +153,25 @@ const ModeManager::ModeEntry& ModeManager::registryFor(Mode m) {
 
 const char* ModeManager::modeToCommandToken(Mode m) {
   return registryFor(m).token;
+}
+
+void ModeManager::buildCapsMap(char* buf, size_t bufLen) const {
+  if (!buf || bufLen == 0) return;
+  buf[0] = '\0';
+  size_t used = 0;
+  for (int i = 0; i < MODE_COUNT; ++i) {
+    const ModeEntry& e = MODE_REGISTRY[i];
+    const char* state = (e.avail == ModeAvail::LIVE) ? "LIVE"
+                      : (e.avail == ModeAvail::WIP)  ? "WIP"
+                                                     : "CS";
+    int n = snprintf(buf + used, bufLen - used, "%s:%s;", e.token, state);
+    if (n < 0 || static_cast<size_t>(n) >= bufLen - used) {
+      buf[used] = '\0';  // truncated; keep the complete prefix
+      return;
+    }
+    used += static_cast<size_t>(n);
+  }
+  if (used > 0) buf[used - 1] = '\0';  // drop trailing ';'
 }
 
 // -----------------------------
@@ -280,6 +301,10 @@ void ModeManager::setMode(Mode newMode) {
   scheduleModeSpeedPersist();
 
   if (oled_) {
+    oled_->setModeContext(modeToCommandToken(currentMode_),
+                          registryFor(currentMode_).isStub(),
+                          registryFor(currentMode_).avail == ModeAvail::WIP,
+                          registryFor(currentMode_).acceptsDrive);
     buildAndSendExtraBuf();
     lastOledMs_ = nowFn_();
     strncpy(lastOledStatus_, statusText_, STATUS_TEXT_LEN - 1);
@@ -359,6 +384,13 @@ void ModeManager::applyBootState() {
   snprintf(statusText_, STATUS_TEXT_LEN, "Mode: %s", modeToString(currentMode_));
 
   if (oled_) {
+    // 2026-09-15 (mirror wireless car T-18): push registry truth (token +
+    // availability + dash flag) so the OLED renders stub/WIP frames correctly
+    // (2WD1M/MAN were wrongly showing dashboards, ADC-like for stubs).
+    oled_->setModeContext(modeToCommandToken(currentMode_),
+                          registryFor(currentMode_).isStub(),
+                          registryFor(currentMode_).avail == ModeAvail::WIP,
+                          registryFor(currentMode_).acceptsDrive);
     buildAndSendExtraBuf();
     lastOledMs_ = nowFn_();
     strncpy(lastOledStatus_, statusText_, STATUS_TEXT_LEN - 1);
@@ -442,16 +474,26 @@ void ModeManager::buildAndSendExtraBuf() {
 // (STATE;MODE=<token>;SPD=<speed>;STATUS=<status>[;CAP=STUB]).
 // SB-1: stub modes append ;CAP=STUB so the remote's R-10 and app's A-7
 // reflect car truth (COMING SOON from the car, not from client-side tables).
+// 2026-09-15: also broadcasts the FULL availability map (CAPS;4WD4M:LIVE;...)
+// so clients can mark/allow all 9 modes per device while still driving.
 void ModeManager::sendState() {
   if (!comm_ || !comm_->connected()) return;
 
   const bool stub = isCurrentModeStub();
-  char buf[128];
+  char buf[256];
   snprintf(buf, sizeof(buf), "STATE;MODE=%s;SPD=%d;STATUS=%s%s\n",
            modeToCommandToken(currentMode_), static_cast<int>(speed_),
            statusText_[0] ? statusText_ : "-",
            stub ? ";CAP=STUB" : "");
   comm_->write(buf, strlen(buf));
+
+  // CAPS;... full availability map (device order, token:status pairs).
+  char caps[160];
+  buildCapsMap(caps, sizeof(caps));
+  if (caps[0]) {
+    snprintf(buf, sizeof(buf), "CAPS;%s\n", caps);
+    comm_->write(buf, strlen(buf));
+  }
 }
 
 void ModeManager::handleIncomingPayload(const char* payload) {

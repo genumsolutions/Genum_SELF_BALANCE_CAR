@@ -13,6 +13,9 @@ Oled_1_3::Oled_1_3() {
   lastDrawMs = 0;
   isSleeping = false;
   minDrawIntervalMs = static_cast<uint32_t>(OLED_MIN_INTERVAL_MS);
+  modeIsStub_ = false;
+  modeIsWip_ = false;
+  hasDriveDashboard_ = false;
 }
 
 Oled_1_3::~Oled_1_3() {
@@ -192,8 +195,59 @@ void Oled_1_3::redrawNow(int speed, bool connected) {
 
   u8g2->setFont(fontBody);
 
+  // T-18 / 2026-09-15: stub modes always render COMING SOON, WIP modes
+  // render IN PROGRESS — regardless of the mode's dashboard layout.
+  // The frame+header above are always drawn; this replaces the body only.
+  if (modeIsStub_) {
+    const char* cs = "COMING SOON...";
+    u8g2->setFont(u8g2_font_9x18B_tr);
+    int csW = u8g2->getStrWidth(cs);
+    int csH = u8g2->getMaxCharHeight();
+    int csY = bodyTop + (bodyHeight / 2) + (csH / 2);
+    if (csW <= usableW && (csY + 1) <= usableBottom) {
+      int csX = (SCREEN_W - csW) / 2;
+      u8g2->drawStr(csX, csY, cs);
+    } else {
+      u8g2->setFont(u8g2_font_6x13B_tr);
+      csW = u8g2->getStrWidth(cs);
+      csH = u8g2->getMaxCharHeight();
+      csY = bodyTop + (bodyHeight / 2) + (csH / 2);
+      if (csW > usableW || csY > usableBottom) {
+        u8g2->setFont(u8g2_font_5x8_tr);
+        csW = u8g2->getStrWidth(cs);
+        csH = u8g2->getMaxCharHeight();
+        csY = bodyTop + (bodyHeight / 2) + (csH / 2);
+      }
+      int csX = (SCREEN_W - csW) / 2;
+      u8g2->drawStr(csX, csY, cs);
+    }
+    u8g2->sendBuffer();
+    return;
+  }
+
+  if (modeIsWip_) {
+    const char* wip = "IN PROGRESS";
+    u8g2->setFont(u8g2_font_9x18B_tr);
+    int wipW = u8g2->getStrWidth(wip);
+    int wipH = u8g2->getMaxCharHeight();
+    int wipY = bodyTop + (bodyHeight / 2) + (wipH / 2);
+    if (wipW <= usableW && (wipY + 1) <= usableBottom) {
+      int wipX = (SCREEN_W - wipW) / 2;
+      u8g2->drawStr(wipX, wipY, wip);
+    } else {
+      u8g2->setFont(u8g2_font_6x13B_tr);
+      wipW = u8g2->getStrWidth(wip);
+      wipH = u8g2->getMaxCharHeight();
+      wipY = bodyTop + (bodyHeight / 2) + (wipH / 2);
+      int wipX = (SCREEN_W - wipW) / 2;
+      u8g2->drawStr(wipX, wipY, wip);
+    }
+    u8g2->sendBuffer();
+    return;
+  }
+
   // BLUETOOTH / 2WD1M mode view (same layout: status, speed, connection)
-  if (strcmp(modeBuf, "BLUETOOTH") == 0 || strcmp(modeBuf, "2WD1M") == 0) {
+  if (strcmp(modeBuf, "4WD4M") == 0 || strcmp(modeBuf, "2WD1M") == 0) {
     char statusDisplay[STATUS_BUF_LEN + 8];
     statusDisplay[0] = '\0';
     if (statusBuf && statusBuf[0]) {
@@ -381,6 +435,15 @@ void Oled_1_3::draw(const char* status, int speed, bool connected, const char* m
 
   lastDrawMs = now;
   redrawNow(speed, connected);
+}
+
+void Oled_1_3::setModeContext(const char* modeToken, bool stub, bool wip,
+                              bool hasDriveDashboard) {
+  if (!modeToken) return;
+  safeCopy(modeBuf, sizeof(modeBuf), modeToken);
+  modeIsStub_ = stub;
+  modeIsWip_ = wip;
+  hasDriveDashboard_ = hasDriveDashboard;
 }
 
 void Oled_1_3::draw(const String& status, int speed, bool connected, const String& mode, const String& extraInfo) {

@@ -6,6 +6,13 @@
 
 ## Status snapshot (2026-09-14 — SB-1 registry + SB-6/7 docs)
 
+> ✅ **FLEET ALLOW-ALL/MARK (2026-09-15):** all 9 tokens selectable; live **4WD4M**
+> (BT-drive wire token, legacy `BT` alias) + **AUTO**; the other 7 render a named
+> `COMING SOON` frame and refuse drive; availability truth broadcast as
+> `CAPS;4WD4M:LIVE;…;2WD1M:CS` on connect + mode change (retired `CAP=STUB`).
+> Compile PASSED: **1,132,415 B (86%)** / RAM 46,440 B. Device round folds into
+> FLASH-CHECKLIST-2026-09-15.
+>
 > ✅ **2026-09-14:** repo created (`genumsolutions/Genum_SELF_BALANCE_CAR`, private,
 > branch `main`). **SB-1**: fleet `ModeEntry`/`MODE_REGISTRY[9]` stub registry —
 > live **BT + AUTO**, the other 7 announce `;CAP=STUB` and render a clean
@@ -19,13 +26,13 @@
 
 | Item | Value |
 |---|---|
-| Firmware version | **SB-1 (unversioned; README changelog is the record)** |
+| Firmware version | **SB-1 (unversioned; README changelog is the record) — allow-all/mark 2026-09-15** |
 | Role | Bluetooth SPP **slave** (`CAR_ESP`, PIN `1234`); two-wheeled self-balancing robot |
-| Modes (9) | `BT ESP_SER ESP_CLI PATH OBS_US OBS_IR MAN AUTO 2WD1M` — registry: **BT + AUTO live**; `ESP_SER ESP_CLI PATH OBS_US OBS_IR MAN 2WD1M` COMING SOON (stub) |
+| Modes (9) | `4WD4M ESP_SER ESP_CLI PATH OBS_US OBS_IR MAN AUTO 2WD1M` — registry (allow-all): **4WD4M + AUTO live**; `ESP_SER ESP_CLI PATH OBS_US OBS_IR MAN 2WD1M` COMING SOON (CS), named frames, drive refused; `CAPS;4WD4M:LIVE;…;2WD1M:CS` broadcast |
 | Primary controllers | ESP remote (AUTO dashboard: PID/OUT/OFF tuning, calibration flow) + app remote screen (PID sliders) |
 | Safe behavior | failsafe motor stop after `FAILSAFE_TIMEOUT_MS` (3000 ms) without commands (AUTO exempt while balancing); boot restore of mode + speed from NVS; soft BT watchdog (2 min hard-restart window); voltage guard optional (`VOLTAGE_MONITOR_PIN`) |
 | Persistence | Preferences ns `botcfg`: PID `kp/ki/kd/off/lastOut` + boot state `lastMode`/`lastSpeed` (debounced writes, background save task) |
-| Build | **1,131,823 B flash / 46,440 B RAM — SB-1** (`arduino-cli compile --fqbn esp32:esp32:esp32`) |
+| Build | **1,132,415 B flash / 46,440 B RAM — allow-all/mark (2026-09-15)** (`arduino-cli compile --fqbn esp32:esp32:esp32`) |
 
 ## File map
 

@@ -63,7 +63,13 @@ public:
 
   // ---- Mode registry (fleet-standard, mirrors wireless car D-2) ----
   // One entry per mode: canonical token, display name, capability flags.
-  // Live modes (isStub=false) are the ONLY ones that accept drive commands.
+  // Live modes (avail==LIVE) are the ONLY ones that accept drive commands.
+  // 2026-09-15 (owner matrix): 4WD4M + AUTO live; everything else CS.
+  enum class ModeAvail : uint8_t {
+    LIVE = 0,
+    WIP,
+    CS
+  };
   struct ModeEntry {
     Mode mode;
     const char* token;       // canonical protocol token (remote MODE_CMDS[] parity)
@@ -71,12 +77,17 @@ public:
     bool usesSignedSpd;      // accepts signed SPD±255 (2WD1M-style handler)
     bool runsAutonomous;     // command silence is normal (failsafe exemption)
     bool acceptsDrive;       // accepts F/B/L/R/S direction letters
-    bool isStub;             // registered stub — announced via STATE ;CAP=STUB + JSON "stub":true
+    ModeAvail avail;         // LIVE / WIP / CS — announced via CAPS + ;CAP=STUB
     bool acceptsBtDrive;     // Bluetooth transport may DRIVE this mode
+    bool isStub() const { return avail != ModeAvail::LIVE; }  // WIP + CS inert
   };
   static const ModeEntry MODE_REGISTRY[MODE_COUNT];
   static const ModeEntry& registryFor(Mode m);
-  bool isCurrentModeStub() const { return registryFor(currentMode_).isStub; }
+  bool isCurrentModeStub() const { return registryFor(currentMode_).isStub(); }
+
+  /** Fleet availability map for clients: "4WD4M:LIVE;AUTO:LIVE;...;2WD1M:CS"
+   *  (device order). Sent on STATE lines as CAPS;... after the STATE line. */
+  void buildCapsMap(char* buf, size_t bufLen) const;
 
 private:
   // helpers
