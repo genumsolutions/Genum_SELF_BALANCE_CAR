@@ -180,10 +180,15 @@ void Oled_1_3::redrawNow(int speed, bool connected) {
     }
   }
 
-  // Header (SB-10: renders the folder-derived project name from metadata)
+  // Header (SB-10: renders the folder-derived project name from metadata.
+  // SB-12: width fallback — a longer name drops to 5x8 instead of overrunning)
   u8g2->setFont(fontH1);
   const char* h1Text = FW_NAME;
   int h1W = u8g2->getStrWidth(h1Text);
+  if (h1W > usableW) {
+    u8g2->setFont(u8g2_font_5x8_tr);
+    h1W = u8g2->getStrWidth(h1Text);
+  }
   int h1X = (SCREEN_W - h1W) / 2;
   if (h1X < 0) h1X = 0;
   u8g2->drawStr(h1X, h1Baseline, h1Text);

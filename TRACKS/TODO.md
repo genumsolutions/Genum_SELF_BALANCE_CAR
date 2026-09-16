@@ -1,5 +1,12 @@
 # TODO — Genum_SELF_BALANCE_CAR
 
+> 🔁 **ROUND-4 HANDOFF (2026-09-16):** SB-12 IMPLEMENTED + pushed (v1.2.0, compile
+> 1,132,759 B/86%). Run sheet + failsafe note: `guide/DEVICE-ROUND-4-2026-09-16.md`.
+> Remaining: owner flash + device verify (SB-V13) + the older SB-4/SB-5 device rows.
+> Scope: FW_NAME → `Self Balancing Bot`, OLED H1 5x8 width fallback. Boot-splash
+> metadata comes along for free (already name/version/vendor via FW_*). NO drive/
+> protocol changes.
+
 > Ordered, actionable. Owner flashes via Arduino IDE; verify headless compile first.
 > Ecosystem-shared items live in `Genum_WIRELESS_CAR/TRACKS/INTEGRATION.md` (A-*/W-*)
 > and the remote's `TRACKS/TODO.md` (R-*); referenced, not duplicated.
@@ -77,6 +84,18 @@
       PROGRESS` with the fleet font cascade (9x18B → 6x13B → 5x8; WIP is single-line and
       lands the largest font that fits). ✅ IMPLEMENTED 2026-09-15 (v1.1.0) — compile
       PASSED.
+
+## Device-round-4 (owner test report 2026-09-16) — IMPLEMENTED, device verify pending
+
+> Full run sheet: `guide/DEVICE-ROUND-4-2026-09-16.md`. SB part of round-4; docs
+> BEFORE code. Owner flash + verify gate after push.
+
+- [x] **SB-12 · Name → `Self Balancing Bot` + H1 width fallback** ✅ implemented
+      2026-09-16 (compile PASSED 86% = 1,132,759 B) — `Config.h` FW_NAME
+      `"Self Balance Car"` → `"Self Balancing Bot"` (v1.2.0); the OLED H1 renderer
+      now drops to `u8g2_font_5x8_tr` when the name exceeds `usableW` (mirrors the
+      H2 fallback; keeps `h1X` ≥ 0). README changelog + storyboard header line
+      updated. Verify SB-V13.
 
 ## Done
 

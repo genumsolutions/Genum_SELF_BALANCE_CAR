@@ -9,12 +9,16 @@ A modular ESP32 two-wheeled self‑balancing robot using an MPU6050 IMU, PID con
 | Board       | ESP32 Dev Module (`esp32:esp32:esp32`, Arduino core 3.3.11)|
 | Language    | Arduino C++ (sketch + `.h`/`.cpp` modules)                 |
 | Libraries   | U8g2 (SH1106 OLED); BluetoothSerial + Preferences (ESP32 core); MPU6050 (I2C, `Wire`) |
-| Last build  | 1,132,727 B flash (86%), 46,448 B RAM — compiles clean           |
+| Last build  | 1,132,759 B flash (86%), 46,448 B RAM — compiles clean           |
 | Build tool  | `arduino-cli compile --fqbn esp32:esp32:esp32`             |
 | Bluetooth   | Classic SPP slave (`ESP_SPP_SEC_NONE`), pairing PIN `"1234"` (`BT_PAIR_PIN` in `Config.h`) |
 
 ## Changelog
 
+- **2026-09-16 — device-round-4 (SB-12, v1.2.0, unreleased):** FW_NAME →
+  `Self Balancing Bot` (round-4 human set; splash + OLED H1 take the new name);
+  the OLED H1 renderer gains the 5x8 width fallback (H2-style) so a longer name
+  can never overrun the usable width. No drive/mode/registry/protocol changes.
 - **2026-09-15 — device-round-3 (SB-9/SB-10/SB-11):** 4WD4M/2WD1M dashboard body
   shifted **one grid row up** (Status/Speed/BT on rows 0..2, owner report "bring them
   up"); `Config.h` gains fleet metadata (`FW_NAME "Self Balance Car"`,
@@ -202,7 +206,7 @@ See [`storyboard.md`](./storyboard.md) for the full screen-by-screen
 storyboard (splash, BLUETOOTH / 2WD1M / AUTONOMOUS views, placeholders, and
 boot-restore behavior). In short:
 
-- Header is always `SELF-BALANCE BOT` + `Mode : <name>`.
+- Header is always `SELF BALANCING BOT` (FW_NAME metadata, H1) + `Mode : <name>`.
 - BLUETOOTH and 2WD1M share the same dashboard layout (`Status`, `Speed`,
   and a third row) — the third row shows the **steer** angle in 2WD1M and the
   **BT connection** state in BLUETOOTH.
