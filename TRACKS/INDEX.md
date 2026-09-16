@@ -4,7 +4,14 @@
 > this folder. Usage reference stays in `../Readme.md` (complete) and `../storyboard.md`
 > (OLED storyboard); this folder tracks *work*.
 
-## Status snapshot (2026-09-16 — after device-round-4 push)
+## Status snapshot (2026-09-17 — after device-round-6 code)
+
+> 🔁 **ROUND-6 (2026-09-17) — SB-13 IMPLEMENTED (v1.2.1, compile **1,132,863 B / 86%
+> RAM 46,448 B**).** The boot/company greeting is aligned to the remote's style:
+> `Oled_1_3::begin()` now paints a full frame + inverted box carrying the product name
+> (autofit 6x13B→5x8), version at `y=46` and `FW_VENDOR` at `y=57` (1400 ms hold). No
+> drive/balance/protocol changes. Run sheet + failsafe:
+> `guide/DEVICE-ROUND-6-2026-09-17.md`; verify **SB-V14**.
 
 > 🔁 **ROUND-4 (2026-09-16) — SB-12 IMPLEMENTED + pushed** (`a7e7a39`, v1.2.0,
 > compile **1,132,759 B / 86% RAM 46,448 B**). FW_NAME `"Self Balance Car"` →
@@ -33,13 +40,13 @@
 
 | Item | Value |
 |---|---|
-| Firmware version | **v1.2.0 (ROUND-4, compile PASSED 2026-09-16, 86%):** + SB-12 `Self Balancing Bot` + H1 width fallback — **1,132,759 B** (on the v1.1.0 SB-9..SB-11 baseline below) |
+| Firmware version | **v1.2.1 (ROUND-6, compile PASSED 2026-09-17, 86%):** + SB-13 remote-style framed company greeting in `Oled_1_3::begin()` — **1,132,863 B** (on the v1.1.0 SB-9..SB-11 baseline below) |
 | Role | Bluetooth SPP **slave** (`CAR_ESP`, PIN `1234`); two-wheeled self-balancing robot |
 | Modes (9) | `4WD4M ESP_SER ESP_CLI PATH OBS_US OBS_IR MAN AUTO 2WD1M` — registry (allow-all): **4WD4M + AUTO live**; `ESP_SER ESP_CLI PATH OBS_US OBS_IR MAN 2WD1M` COMING SOON (CS), named frames, drive refused; `CAPS;4WD4M:LIVE;…;2WD1M:CS` broadcast |
 | Primary controllers | ESP remote (AUTO dashboard: PID/OUT/OFF tuning, calibration flow) + app remote screen (PID sliders) |
 | Safe behavior | failsafe motor stop after `FAILSAFE_TIMEOUT_MS` (3000 ms) without commands (AUTO exempt while balancing); boot restore of mode + speed from NVS; soft BT watchdog (2 min hard-restart window); voltage guard optional (`VOLTAGE_MONITOR_PIN`) |
 | Persistence | Preferences ns `botcfg`: PID `kp/ki/kd/off/lastOut` + boot state `lastMode`/`lastSpeed` (debounced writes, background save task) |
-| Build | **1,132,759 B flash (86%) / 46,448 B RAM (14%) — v1.2.0 + SB-12 (device-round-4: `Self Balancing Bot` + H1 width fallback), `arduino-cli compile --fqbn esp32:esp32:esp32`** |
+| Build | **1,132,863 B flash (86%) / 46,448 B RAM (14%) — v1.2.1 + SB-13 (device-round-6: remote-style framed company greeting), `arduino-cli compile --fqbn esp32:esp32:esp32`** |
 
 ## File map
 

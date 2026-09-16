@@ -1,5 +1,11 @@
 # TODO — Genum_SELF_BALANCE_CAR
 
+> 🔁 **ROUND-6 HANDOFF (2026-09-17):** SB-13 IMPLEMENTED (v1.2.1, compile
+> 1,132,863 B/86%, RAM 46,448 B). Run sheet + failsafe:
+> `guide/DEVICE-ROUND-6-2026-09-17.md`; verify SB-V14. Scope: `Oled_1_3::begin()`
+> remote-style framed company greeting (inverted box + product name + version +
+> vendor). NO drive/balance/protocol changes.
+
 > 🔁 **ROUND-4 HANDOFF (2026-09-16):** SB-12 IMPLEMENTED + pushed (`a7e7a39`, v1.2.0,
 > compile 1,132,759 B/86%). Run sheet + failsafe note: `guide/DEVICE-ROUND-4-2026-09-16.md`.
 > Remaining: owner flash + device verify (SB-V13) + the older SB-4/SB-5 device rows.

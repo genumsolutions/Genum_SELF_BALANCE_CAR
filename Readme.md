@@ -9,11 +9,18 @@ A modular ESP32 two-wheeled self‑balancing robot using an MPU6050 IMU, PID con
 | Board       | ESP32 Dev Module (`esp32:esp32:esp32`, Arduino core 3.3.11)|
 | Language    | Arduino C++ (sketch + `.h`/`.cpp` modules)                 |
 | Libraries   | U8g2 (SH1106 OLED); BluetoothSerial + Preferences (ESP32 core); MPU6050 (I2C, `Wire`) |
-| Last build  | 1,132,759 B flash (86%), 46,448 B RAM — compiles clean           |
+| Last build  | 1,132,863 B flash (86%), 46,448 B RAM — compiles clean           |
 | Build tool  | `arduino-cli compile --fqbn esp32:esp32:esp32`             |
 | Bluetooth   | Classic SPP slave (`ESP_SPP_SEC_NONE`), pairing PIN `"1234"` (`BT_PAIR_PIN` in `Config.h`) |
 
 ## Changelog
+
+- **2026-09-17 — device-round-6 (SB-13, v1.2.1, unreleased):** the boot/company
+  greeting in `Oled_1_3::begin()` is aligned to the hand-held remote's style — a full
+  frame with an inverted box carrying the product name (autofit 6x13B → 5x8), the
+  version at `y=46` and `FW_VENDOR` at `y=57`, held 1400 ms. Matches the wireless car
+  and 2WD1M car splashes. No drive/balance/registry/protocol changes.
+  Compile: **1,132,863 B (86%) / RAM 46,448 B.**
 
 - **2026-09-16 — device-round-4 (SB-12, v1.2.0, unreleased):** FW_NAME →
   `Self Balancing Bot` (round-4 human set; splash + OLED H1 take the new name);

@@ -89,7 +89,7 @@ Status words (whitelist): `Forward` `Backward` `Left` `Right` `Stopped`
 | U8g2 | SH1106 | guide F-23 |
 | MPU6050 (I2C `Wire`) | bundled | AutoControl |
 | Partition scheme | default (sketch fits: 86%) — NO huge_app needed | guide F-23 |
-| Last compile | ✅ **1,131,823 B (86%)** — SB-1 build 2026-09-14, arduino-cli + core 3.3.11 | |
+| Last compile | ✅ **1,132,863 B (86%)** — v1.2.1 + SB-13 (device-round-6: remote-style framed company greeting in `Oled_1_3::begin()`), 2026-09-17, arduino-cli + core 3.3.11 | |
 | Build verify | `arduino-cli compile --fqbn esp32:esp32:esp32`; owner flashes via Arduino IDE | guide F-19 |
 
 ## 6. Speed & timing constants
