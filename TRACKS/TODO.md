@@ -4,6 +4,12 @@
 > Ecosystem-shared items live in `Genum_WIRELESS_CAR/TRACKS/INTEGRATION.md` (A-*/W-*)
 > and the remote's `TRACKS/TODO.md` (R-*); referenced, not duplicated.
 
+> 🔁 **ROUND-3 HANDOFF (2026-09-16):** SB-9..SB-11 IMPLEMENTED + pushed (`98efbac`,
+> v1.1.0, compile 1,132,727 B/86%). Remaining SB-4/SB-5 (remote pair-matrix row + app
+> AUTO panel) are **device-verify only**. Failsafe run sheet:
+> `guide/DEVICE-ROUND-3-2026-09-15.md` §4 + `guide/FAILSAFES.md` F-25/F-26. Next AI
+> resume point: `guide/SESSION-HANDOFF-2026-09-14.md`.
+
 ## P0 — parity with the fleet (v1.4.0 concepts)
 
 - [x] **SB-1 · Stub registry + live-mode lockdown** ✅ implemented 2026-09-14 —
