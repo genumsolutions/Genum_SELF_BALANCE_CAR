@@ -4,7 +4,14 @@
 > this folder. Usage reference stays in `../Readme.md` (complete) and `../storyboard.md`
 > (OLED storyboard); this folder tracks *work*.
 
-## Status snapshot (2026-09-14 — SB-1 registry + SB-6/7 docs)
+## Status snapshot (2026-09-16 — after device-round-4 push)
+
+> 🔁 **ROUND-4 (2026-09-16) — SB-12 IMPLEMENTED + pushed** (`a7e7a39`, v1.2.0,
+> compile **1,132,759 B / 86% RAM 46,448 B**). FW_NAME `"Self Balance Car"` →
+> `"Self Balancing Bot"` (round-4 human set); OLED H1 gains the 5x8 width fallback
+> (longer name can never overrun `usableW`). No drive/mode-registry/protocol changes.
+> Run sheet + failsafe note: `guide/DEVICE-ROUND-4-2026-09-16.md`; verify **SB-V13**
+> (splash `Self Balancing Bot` + H1 full-width 6x13B). Baseline facts below still hold.
 
 > ✅ **FLEET ALLOW-ALL/MARK (2026-09-15):** all 9 tokens selectable; live **4WD4M**
 > (BT-drive wire token, legacy `BT` alias) + **AUTO**; the other 7 render a named
@@ -26,13 +33,13 @@
 
 | Item | Value |
 |---|---|
-| Firmware version | **SB-1 (unversioned; README changelog is the record) — allow-all/mark 2026-09-15** |
+| Firmware version | **v1.2.0 (ROUND-4, compile PASSED 2026-09-16, 86%):** + SB-12 `Self Balancing Bot` + H1 width fallback — **1,132,759 B** (on the v1.1.0 SB-9..SB-11 baseline below) |
 | Role | Bluetooth SPP **slave** (`CAR_ESP`, PIN `1234`); two-wheeled self-balancing robot |
 | Modes (9) | `4WD4M ESP_SER ESP_CLI PATH OBS_US OBS_IR MAN AUTO 2WD1M` — registry (allow-all): **4WD4M + AUTO live**; `ESP_SER ESP_CLI PATH OBS_US OBS_IR MAN 2WD1M` COMING SOON (CS), named frames, drive refused; `CAPS;4WD4M:LIVE;…;2WD1M:CS` broadcast |
 | Primary controllers | ESP remote (AUTO dashboard: PID/OUT/OFF tuning, calibration flow) + app remote screen (PID sliders) |
 | Safe behavior | failsafe motor stop after `FAILSAFE_TIMEOUT_MS` (3000 ms) without commands (AUTO exempt while balancing); boot restore of mode + speed from NVS; soft BT watchdog (2 min hard-restart window); voltage guard optional (`VOLTAGE_MONITOR_PIN`) |
 | Persistence | Preferences ns `botcfg`: PID `kp/ki/kd/off/lastOut` + boot state `lastMode`/`lastSpeed` (debounced writes, background save task) |
-| Build | **1,132,727 B flash (86%) / 46,448 B RAM (14%) — v1.1.0 + SB-9..SB-11 (device-round-3: fleet row-up body + metadata/vendor splash + fleet-bold mark cascade), `arduino-cli compile --fqbn esp32:esp32:esp32`** |
+| Build | **1,132,759 B flash (86%) / 46,448 B RAM (14%) — v1.2.0 + SB-12 (device-round-4: `Self Balancing Bot` + H1 width fallback), `arduino-cli compile --fqbn esp32:esp32:esp32`** |
 
 ## File map
 
