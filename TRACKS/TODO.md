@@ -1,7 +1,7 @@
 # TODO — Genum_SELF_BALANCE_CAR
 
-> 🔁 **ROUND-4 HANDOFF (2026-09-16):** SB-12 IMPLEMENTED + pushed (v1.2.0, compile
-> 1,132,759 B/86%). Run sheet + failsafe note: `guide/DEVICE-ROUND-4-2026-09-16.md`.
+> 🔁 **ROUND-4 HANDOFF (2026-09-16):** SB-12 IMPLEMENTED + pushed (`a7e7a39`, v1.2.0,
+> compile 1,132,759 B/86%). Run sheet + failsafe note: `guide/DEVICE-ROUND-4-2026-09-16.md`.
 > Remaining: owner flash + device verify (SB-V13) + the older SB-4/SB-5 device rows.
 > Scope: FW_NAME → `Self Balancing Bot`, OLED H1 5x8 width fallback. Boot-splash
 > metadata comes along for free (already name/version/vendor via FW_*). NO drive/
