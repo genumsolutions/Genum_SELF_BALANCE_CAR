@@ -12,6 +12,7 @@
 > (autofit 6x13B→5x8), version at `y=46` and `FW_VENDOR` at `y=57` (1400 ms hold). No
 > drive/balance/protocol changes. Run sheet + failsafe:
 > `guide/DEVICE-ROUND-6-2026-09-17.md`; verify **SB-V14**.
+> Commit `868feaa` (pushed, `main`).
 
 > 🔁 **ROUND-4 (2026-09-16) — SB-12 IMPLEMENTED + pushed** (`a7e7a39`, v1.2.0,
 > compile **1,132,759 B / 86% RAM 46,448 B**). FW_NAME `"Self Balance Car"` →
