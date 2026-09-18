@@ -133,55 +133,36 @@ void Oled_1_3::redrawNow(int speed, bool connected) {
   const int usableBottom = SCREEN_H - BOTTOM_MARGIN;
   const int usableW = SCREEN_W - LEFT_MARGIN - RIGHT_MARGIN;
 
-  int h1Baseline = usableTop + h1H + 1;
-  int h2Baseline = h1Baseline + h2H + 2;
+  // R-18 (owner 2026-09-18: 4-row screens overflow the bottom border, AUTO
+  // worst): usable body height is 33 px but 4 body rows (5x8) + forced gaps
+  // need ~35 px, and the old shift-up clamp ran 1 px short. Tighten the header
+  // paddings (row 1 sits 2 px higher, body starts 1 px earlier) so the 4-row
+  // grid fits INSIDE the border — last row bottom ≈ y59 vs usableBottom 61.
+  int h1Baseline = usableTop + h1H;
+  int h2Baseline = h1Baseline + h2H;
 
-  int bodyTop = h2Baseline + 2;
+  int bodyTop = h2Baseline + 1;
   int bodyBottom = usableBottom - 1;
   int bodyHeight = bodyBottom - bodyTop + 1;
 
+  // R-18: bottom-anchored distribution — the spare space after the 4 rows is
+  // COMPUTED, not accumulated: rows may touch (gap 0) rather than overflow.
+  // With the tightened headers the band is 34 px for 32 px of text → 2 px
+  // top inset, 8 px row pitch, last glyph bottom ≈ y61 vs the border at y63.
   const int bodyLines = 4;
   int totalTextHeight = bodyLines * bodyH;
-  int minGap = 1;
-  int gap = minGap;
-  if (bodyHeight > totalTextHeight + (bodyLines + 1) * minGap) {
-    gap = (bodyHeight - totalTextHeight) / (bodyLines + 1);
-  }
+  int spare = bodyHeight - totalTextHeight;
+  if (spare < 0) spare = 0;
+  int gapBetween = spare / (bodyLines - 1);
+  int topInset = spare - gapBetween * (bodyLines - 1);
 
   int lineTop[bodyLines];
   int lineBaseline[bodyLines];
-  int curY = bodyTop + gap;
+  int curY = bodyTop + topInset;
   for (int i = 0; i < bodyLines; ++i) {
     lineTop[i] = curY;
     lineBaseline[i] = lineTop[i] + bodyH;
-    curY += bodyH + gap;
-  }
-
-  int lastLineBottom = lineTop[bodyLines - 1] + bodyH - 1;
-  if (lastLineBottom > usableBottom) {
-    int overflow = lastLineBottom - usableBottom;
-    int maxReduce = gap - minGap;
-    int reduce = (overflow <= maxReduce) ? overflow : maxReduce;
-    if (reduce > 0) {
-      gap -= reduce;
-      curY = bodyTop + gap;
-      for (int i = 0; i < bodyLines; ++i) {
-        lineTop[i] = curY;
-        lineBaseline[i] = lineTop[i] + bodyH;
-        curY += bodyH + gap;
-      }
-      lastLineBottom = lineTop[bodyLines - 1] + bodyH - 1;
-      overflow = lastLineBottom - usableBottom;
-    }
-    if (overflow > 0) {
-      int shiftUp = overflow;
-      int maxShift = bodyTop - (h2Baseline + 1);
-      if (shiftUp > maxShift) shiftUp = maxShift > 0 ? maxShift : shiftUp;
-      for (int i = 0; i < bodyLines; ++i) {
-        lineTop[i] -= shiftUp;
-        lineBaseline[i] -= shiftUp;
-      }
-    }
+    curY += bodyH + gapBetween;
   }
 
   // Header (SB-10: renders the folder-derived project name from metadata.

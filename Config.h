@@ -8,7 +8,7 @@
 // Project Metadata
 // -----------------------------
 static constexpr const char* FW_NAME = "Self Balancing Bot";
-static constexpr const char* FW_VERSION = "1.2.2";
+static constexpr const char* FW_VERSION = "1.2.3";  // R-18: OLED row fit fix
 static constexpr const char* FW_VENDOR = "GENUM SOLUTIONS PVT. LTD.";
 
 // -----------------------------
