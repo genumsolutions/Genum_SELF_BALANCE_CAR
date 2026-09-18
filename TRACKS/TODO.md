@@ -128,3 +128,11 @@ body 5×8 · splash = name (7×13B, y24) · v<VER> (6×10, y40) · vendor (5×7,
 **Compile (default partition, per TRACKS): 1,136,651 B (86%) / RAM 46,448 B (14%) —
 0 errors.** Owner: flash via Arduino IDE → splash `Self Balancing Bot` / `v1.2.2` →
 pair as **BALANCE BOT** → drive 4WD4M from remote/app + balance via AUTO.
+
+## R-18 — OLED row-fit (2026-09-18, v1.2.3, pushed `636dc9e`)
+- **Fixed:** 4-row body grids bottom-anchored — header paddings −1 px each, rows
+  touch (gap 0) rather than overflow; last glyph bottom ≈ y61 vs border y63.
+  Owner-reported AUTO-mode bottom-row overlap resolved by construction.
+- Compile: 1,136,495 B (86%) / RAM 46,448 B — 0 err 0 warn.
+- Verify (owner): **AUTO** dashboard — all PID rows (Angle/P/D/OUT/I/OFF) inside the
+  frame; splash **v1.2.3**.
