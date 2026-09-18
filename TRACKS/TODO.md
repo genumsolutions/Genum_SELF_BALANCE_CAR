@@ -108,3 +108,23 @@
 - [x] **2026-09-14 · Repo initialized** — `genumsolutions/Genum_SELF_BALANCE_CAR`
       (private, `main`), root commit from the working folder; secrets sweep CLEAN;
       fleet `.gitignore` (secrets.h guarded, build artifacts ignored).
+
+---
+
+## R-17 (owner review 2026-09-18) — fleet unification with Genum_WIRELESS_CAR — v1.2.2, COMPILE PASSED, DEVICE VERIFY PENDING
+
+Owner: make this bot match the wireless car's UI/UX standard (same company, same
+remote + app). Unified OLED family spec: **1.3" SH1106 128×64 · H1 6×13B · H2 6×10 ·
+body 5×8 · splash = name (7×13B, y24) · v<VER> (6×10, y40) · vendor (5×7, y56)**.
+
+- **[x] Boot splash** → the remote/wireless-car three-line identity screen (was the
+  round-6 inverted-box variant). Same fonts + baselines as `Genum_REMOTE_ESP32`.
+- **[x] BT name** `CAR_ESP` → **`BALANCE BOT`** (fleet convention: FW_NAME upper-cased;
+  the two cars can never collide in the pairing list again).
+- **[x] Pronto sync** `STATE_INTERVAL_MS` 4000 → **1500 ms** (mirrors wireless v1.8.0).
+- **[x] Modes** 4WD4M LIVE (fleet-common drive, already LIVE here); AUTO stays LIVE
+  (this bot's own balance drive); all other modes CS.
+
+**Compile (default partition, per TRACKS): 1,136,651 B (86%) / RAM 46,448 B (14%) —
+0 errors.** Owner: flash via Arduino IDE → splash `Self Balancing Bot` / `v1.2.2` →
+pair as **BALANCE BOT** → drive 4WD4M from remote/app + balance via AUTO.

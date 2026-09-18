@@ -34,30 +34,25 @@ bool Oled_1_3::begin() {
   u8g2->begin();
   u8g2->enableUTF8Print();
 
-  // SB-10: boot splash mirrors the remote greeting.
-  // ROUND-6: full remote-style in-box company greeting — a framed screen with
-  // the product name inside an inverted box and the GENUM vendor + version
-  // below, for a single-family look across every GENUM project.
+  // SB-10/R-17: boot splash = the FLEET standard (mirrors Genum_REMOTE_ESP32
+  // initUI + Genum_WIRELESS_CAR v1.7.7+): three clean centered lines on the
+  // framed screen — name (7x13B, y24) · v<VERSION> (6x10, y40) · vendor
+  // (5x7, y56). Same fonts, same baselines as the remote's greeting so every
+  // GENUM car + remote boots with one identical identity screen.
   u8g2->clearBuffer();
   u8g2->setDrawColor(1);
-  u8g2->drawFrame(0, 0, SCREEN_W, SCREEN_H);
 
-  u8g2->setFont(u8g2_font_6x13B_tr);
-  if (u8g2->getStrWidth(FW_NAME) > SCREEN_W - 6 - 10) u8g2->setFont(u8g2_font_5x8_tr);
-  const int boxX = 6, boxY = 8, boxW = SCREEN_W - 12, boxH = 24;
-  u8g2->drawBox(boxX, boxY, boxW, boxH);
-  u8g2->setDrawColor(0);
-  int sw = u8g2->getStrWidth(FW_NAME);
-  u8g2->drawStr(sw <= boxW - 10 ? (SCREEN_W - sw) / 2 : 0, boxY + boxH - 5, FW_NAME);
-  u8g2->setDrawColor(1);
-
+  u8g2->setFont(u8g2_font_7x13B_tr);
+  int w = u8g2->getDisplayWidth();
+  const char* l1 = FW_NAME;
+  const char* l3 = FW_VENDOR;
+  u8g2->drawStr((w - u8g2->getStrWidth(l1)) / 2, 24, l1);
+  u8g2->setFont(u8g2_font_6x10_tf);
   char verBuf[40];
   snprintf(verBuf, sizeof(verBuf), "v%s", FW_VERSION);
-  u8g2->setFont(u8g2_font_5x8_tr);
-  int vw = u8g2->getStrWidth(verBuf);
-  u8g2->drawStr((SCREEN_W - vw) / 2, 46, verBuf);
-  int vendW = u8g2->getStrWidth(FW_VENDOR);
-  u8g2->drawStr(vendW <= SCREEN_W ? (SCREEN_W - vendW) / 2 : 0, 57, FW_VENDOR);
+  u8g2->drawStr((w - u8g2->getStrWidth(verBuf)) / 2, 40, verBuf);
+  u8g2->setFont(u8g2_font_5x7_tr);
+  u8g2->drawStr((w - u8g2->getStrWidth(l3)) / 2, 56, l3);
   u8g2->sendBuffer();
   delay(1400);
 

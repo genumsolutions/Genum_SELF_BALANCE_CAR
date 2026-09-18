@@ -8,13 +8,16 @@
 // Project Metadata
 // -----------------------------
 static constexpr const char* FW_NAME = "Self Balancing Bot";
-static constexpr const char* FW_VERSION = "1.2.1";
+static constexpr const char* FW_VERSION = "1.2.2";
 static constexpr const char* FW_VENDOR = "GENUM SOLUTIONS PVT. LTD.";
 
 // -----------------------------
 // Bluetooth Configuration
 // -----------------------------
-static constexpr const char* BT_DEVICE_NAME = "CAR_ESP";
+// R-17 fleet unification: advertised BT name = FW_NAME upper-cased, matching
+// the WIRELESS CAR convention — the same default remote + app pair with
+// every GENUM car and the pairing list reads as one product family.
+static constexpr const char* BT_DEVICE_NAME = "BALANCE BOT";
 static constexpr unsigned long BT_READ_TIMEOUT_MS = 200;
 // Fixed pairing PIN for classic BT SPP. The remote connects with ESP_SPP_SEC_NONE,
 // but keeping a PIN lets the library auto-answer legacy pairing requests (e.g. from
@@ -67,7 +70,9 @@ static constexpr int HEAP_CRITICAL_BYTES = 4000;
 // -----------------------------
 // Periodically announce authoritative state (STATE;MODE=..;SPD=..) so the
 // remote keeps its mode/speed mirror fresh (must stay below TELEMETRY_FRESH_MS).
-static constexpr unsigned long STATE_INTERVAL_MS = 4000;
+// R-17 fleet pronto sync (mirrors Genum_WIRELESS_CAR v1.8.0): 1.5 s keeps
+// remote + app mirrors fresh; event paths still send STATE immediately.
+static constexpr unsigned long STATE_INTERVAL_MS = 1500;
 
 // -----------------------------
 // AUTO Control / PID
