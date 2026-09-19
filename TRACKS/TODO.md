@@ -1,5 +1,10 @@
 # TODO — Genum_SELF_BALANCE_CAR
 
+> 🔁 **RESUME POINT (2026-09-19): `TRACKS/NEXT-SESSION.md`** — R-20 (v1.2.4) +
+> R-20b (v1.2.5) shipped & pushed: status dedupe, static link bars, and the
+> change-gated periodic redraw (status AND extras) that fixes AUTO flicker.
+> Open: owner compile (figures PENDING) + flash + verify.
+
 > 🔁 **ROUND-6 HANDOFF (2026-09-17):** SB-13 IMPLEMENTED (v1.2.1, compile
 > 1,132,863 B/86%, RAM 46,448 B). Run sheet + failsafe:
 > `guide/DEVICE-ROUND-6-2026-09-17.md`; verify SB-V14. Scope: `Oled_1_3::begin()`
