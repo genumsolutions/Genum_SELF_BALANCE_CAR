@@ -3,6 +3,12 @@
 **Current state:** v1.2.5 pushed (`215f7b3` fix + `515d251` docs; R-20 was
 `809b646`). Tree clean, `main` == origin.
 
+> ✅ **OWNER-DECLARED (2026-09-19): the Self Balance car / Balance bot is DONE
+> and PERFECT — no further changes wanted here.** The remote-side AUTO telemetry
+> issues (OFF>9000, OUT not shown, out-of-sync) were traced to the REMOTE
+> (`Genum_REMOTE_ESP32`, R-21) — this car's clamping (−90..90 OFF, 0..100 OUT,
+> `ModeManager.cpp:571-583`) and TEL broadcast are correct and UNCHANGED.
+
 ## Open items
 
 1. ⏳ **OWNER: compile v1.2.5** (arduino-cli not on the dev machine — figures
