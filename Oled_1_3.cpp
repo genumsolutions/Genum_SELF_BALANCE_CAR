@@ -103,7 +103,11 @@ void Oled_1_3::parseExtraLocal(const char* extra, float &kp, float &ki, float &k
     else if (strncasecmp(tok, "FS=", 3) == 0) fsVal = atoi(tok + 3);
     else if (strncasecmp(tok, "SPD=", 4) == 0) spdVal = atoi(tok + 4);
     else if (strncasecmp(tok, "STEER=", 6) == 0) steerVal = atoi(tok + 6);
-    else {
+    else if (strchr(tok, '=') == nullptr) {
+      // R-20: generic 0..100 fallback ONLY for bare tokens (legacy extra
+      // shapes). Keyed values like TRIM=0 / MSTEER=0 used to be mis-parsed
+      // here into the connection-strength gauge, thrashing the signal bars
+      // on every STATE tick.
       int v = atoi(tok);
       if (v >= 0 && v <= 100) pct = v;
     }
@@ -308,19 +312,22 @@ void Oled_1_3::redrawNow(int speed, bool connected) {
     int outVal, pct;
     int obsVal, fsVal, spdVal, steerVal;
     parseExtraLocal(extraBuf, kp, ki, kd, outVal, offVal, pct, obsVal, fsVal, spdVal, steerVal);
-    if (connected && pct >= 0) {
+    // R-20 (owner: 4WD4M showed NO signal bar, 2WD1M's thrashed): the bars are
+    // a LINK indicator, not a speed/extra gauge. Static 4 bars while connected
+    // (SPP has no RSSI; the mis-parsed 0..100 fallback is gone), drawn only in
+    // the drive dashboard modes per the fleet rule.
+    if (connected) {
       const int maxBars = 4;
       const int barW = 4;
       const int spacing = 2;
       int baseY = bodyBottom - 2;
       int rightBaseX = SCREEN_W - RIGHT_MARGIN - (maxBars * (barW + spacing));
-      int bars = map(pct, 0, 100, 0, maxBars);
       for (int i = 0; i < maxBars; ++i) {
         int x = rightBaseX + i * (barW + spacing);
         int barH = (i + 1) * 3;
         int y = baseY - barH;
         u8g2->drawFrame(x, y, barW, barH);
-        if (i < bars) u8g2->drawBox(x, y, barW, barH);
+        u8g2->drawBox(x, y, barW, barH);
       }
     }
 

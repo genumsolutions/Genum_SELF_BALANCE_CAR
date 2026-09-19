@@ -314,6 +314,10 @@ void ModeManager::setMode(Mode newMode) {
 
 void ModeManager::setStatusText(const char* status) {
   if (!status) return;
+  // R-20 (owner: "status line ... literally flickering"): during steady
+  // driving the 4WD4M handler routes "Forward"/"Left"/… here on every drive
+  // token (~30 ms cadence). Identical text is not news — skip the repaint.
+  if (strcmp(statusText_, status) == 0) return;
   snprintf(statusText_, STATUS_TEXT_LEN, "%s", status);
   if (!oled_) return;
   // AUTO overwrites the status with the live tilt angle; 2WD1M needs the
