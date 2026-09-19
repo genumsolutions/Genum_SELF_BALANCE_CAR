@@ -129,6 +129,24 @@ body 5×8 · splash = name (7×13B, y24) · v<VER> (6×10, y40) · vendor (5×7,
 0 errors.** Owner: flash via Arduino IDE → splash `Self Balancing Bot` / `v1.2.2` →
 pair as **BALANCE BOT** → drive 4WD4M from remote/app + balance via AUTO.
 
+## R-20b — periodic redraw gate (2026-09-19, v1.2.5)
+- **Audit finding (same family as the 2WD car's BT-lag flood):** `run()`'s
+  periodic path redrew the FULL OLED frame every `OLED_MIN_INTERVAL_MS` (80 ms)
+  **regardless of change** — ~12 fps I2C traffic in every mode; in AUTO the
+  live OUT/ANGLE extras change every frame, so a status-only gate could never
+  have helped (the R-20 change-gate only covered `setStatusText`).
+- Fix: composition split into `composeOledFrame()` (extras into `extraInfo_` +
+  AUTO tilt into `statusText_`, no drawing); periodic path →
+  **`drawOledStatusPeriodic()`** — composes, compares status AND extras against
+  the last-drawn snapshots (`lastOledStatus_`/`lastOledExtra_`), draws only on
+  change. Event paths (`setStatusText`/`buildAndSendExtraBuf`) still paint
+  immediately and refresh the snapshots (no redundant frame).
+- Steady state = **zero** redraws; drive/PID/connect events = instant.
+- Compile: PENDING (arduino-cli not installed — owner compiles).
+- Verify (owner): AUTO balancing — status line stops flickering between
+  "Left"/"Right"; dashboard still updates when OUT/angle actually change;
+  4WD4M/2WD1M unaffected (bar/status behaviour unchanged).
+
 ## R-20 — status dedupe + link bars (2026-09-19, v1.2.4, UNPUSHED)
 - **Status line dedupe (owner: "dont flood that line with lots of instant message,
   literally flickering")**: 4WD4M's per-token `setStatusText` repaint (30 ms drive
