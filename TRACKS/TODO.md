@@ -129,6 +129,17 @@ body 5×8 · splash = name (7×13B, y24) · v<VER> (6×10, y40) · vendor (5×7,
 0 errors.** Owner: flash via Arduino IDE → splash `Self Balancing Bot` / `v1.2.2` →
 pair as **BALANCE BOT** → drive 4WD4M from remote/app + balance via AUTO.
 
+## R-20 — status dedupe + link bars (2026-09-19, v1.2.4, UNPUSHED)
+- **Status line dedupe (owner: "dont flood that line with lots of instant message,
+  literally flickering")**: 4WD4M's per-token `setStatusText` repaint (30 ms drive
+  cadence) is now change-only — OLED repaints on a real status change, not every
+  drive token.
+- **Link bars (fleet rule)**: static per connected state (empty/low/mid/high) in the
+  two live modes (4WD4M + 2WD1M); removed the pct mis-parse (extras were read as a
+  0..100 gauge); NAV/AUTO/menus never draw bars.
+- Compile: PENDING (arduino-cli not installed this machine — owner compiles).
+- Verify (owner): drive 4WD4M — status line calm, signal bar steady while connected.
+
 ## R-18 — OLED row-fit (2026-09-18, v1.2.3, pushed `636dc9e`)
 - **Fixed:** 4-row body grids bottom-anchored — header paddings −1 px each, rows
   touch (gap 0) rather than overflow; last glyph bottom ≈ y61 vs border y63.
