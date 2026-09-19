@@ -8,7 +8,7 @@
 // Project Metadata
 // -----------------------------
 static constexpr const char* FW_NAME = "Self Balancing Bot";
-static constexpr const char* FW_VERSION = "1.2.4";  // R-20: status dedupe + link bars (static, connected-gated)
+static constexpr const char* FW_VERSION = "1.2.5";  // R-20b: change-gated periodic OLED redraw (status AND extras) — kills the 80 ms unconditional frame + AUTO flicker
 static constexpr const char* FW_VENDOR = "GENUM SOLUTIONS PVT. LTD.";
 
 // -----------------------------

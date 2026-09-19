@@ -94,6 +94,8 @@ private:
   static const char* modeToString(Mode m);
   static const char* modeToCommandToken(Mode m);
   void buildAndSendExtraBuf();
+  void composeOledFrame();  // R-20b: build extras into extraInfo_ + AUTO tilt (no drawing)
+  void drawOledStatusPeriodic();  // R-20b: change-gated periodic redraw
   void checkFailsafe();
   void sendState();
   size_t readLineFromComm(CommInterface* c, char* buf, size_t bufLen, unsigned long timeoutMs);
@@ -141,5 +143,6 @@ private:
   char statusText_[STATUS_TEXT_LEN];
   char extraInfo_[EXTRA_INFO_LEN];
   char lastOledStatus_[STATUS_TEXT_LEN];
+  char lastOledExtra_[EXTRA_INFO_LEN];  // R-20b: last frame drawn (extras compare)
   Telemetry currentTelemetry_;
 };

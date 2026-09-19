@@ -419,7 +419,22 @@ void ModeManager::trimWhitespace(char* s) {
 
 void ModeManager::buildAndSendExtraBuf() {
   if (!oled_) return;
+  composeOledFrame();  // R-20b: shared composition (extras + AUTO tilt into statusText_)
+  char status[STATUS_TEXT_LEN];
+  getStatusText(status, sizeof(status));
+  oled_->draw(status, getSpeed(), isConnectedNow(), getModeString(), extraInfo_);
+  // R-20b: event draws refresh the periodic gate's snapshots so the next
+  // periodic tick sees the freshly painted frame (no redundant redraw).
+  strncpy(lastOledStatus_, status, STATUS_TEXT_LEN - 1);
+  lastOledStatus_[STATUS_TEXT_LEN - 1] = '\0';
+  strncpy(lastOledExtra_, extraInfo_, EXTRA_INFO_LEN - 1);
+  lastOledExtra_[EXTRA_INFO_LEN - 1] = '\0';
+}
 
+// R-20b: composition shared by the immediate (buildAndSendExtraBuf) and
+// periodic (drawOledStatusPeriodic) paths. Builds the extras line into
+// extraInfo_ and refreshes statusText_ for AUTO (live tilt). No drawing here.
+void ModeManager::composeOledFrame() {
   float showKp = 0.0f, showKi = 0.0f, showKd = 0.0f, showOff = 0.0f;
   int showOut = -1;
 
@@ -468,10 +483,35 @@ void ModeManager::buildAndSendExtraBuf() {
     snprintf(statusText_, STATUS_TEXT_LEN, "%+.2f", ang);
   }
 
-  char status[STATUS_TEXT_LEN];
-  getStatusText(status, sizeof(status));
+  // R-20b: cache the composed extra so change-gated paths can compare without
+  // recomposing (drawOledStatusPeriodic uses this). Drawing happens in the
+  // callers (buildAndSendExtraBuf / drawOledStatusPeriodic), not here.
+  strncpy(extraInfo_, extraBufLocal, EXTRA_INFO_LEN - 1);
+  extraInfo_[EXTRA_INFO_LEN - 1] = '\0';
+}
 
-  oled_->draw(status, getSpeed(), isConnectedNow(), getModeString(), extraBufLocal);
+// R-20b (owner: "dont flood that status line ... literally flickering"): the
+// periodic run() path used to redraw the FULL OLED frame every
+// OLED_MIN_INTERVAL_MS (80 ms) regardless of change — ~12 fps of I2C traffic
+// in every mode, and in AUTO the live OUT/ANGLE extras change every frame so
+// a status-only gate could never have helped. The periodic path now composes
+// the next frame, compares status AND extras against what is on screen, and
+// only talks to the display when something actually changed. Steady state =
+// zero redraws; event paths (drive tokens, connect edges, PID writes) still
+// paint immediately through setStatusText/buildAndSendExtraBuf.
+void ModeManager::drawOledStatusPeriodic() {
+  if (!oled_) return;
+  composeOledFrame();  // fills extraInfo_ + updates statusText_ (AUTO tilt)
+  if (strcmp(statusText_, lastOledStatus_) == 0 &&
+      strcmp(extraInfo_, lastOledExtra_) == 0) {
+    return;  // nothing changed — no I2C traffic this tick
+  }
+  oled_->draw(statusText_, getSpeed(), isConnectedNow(), getModeString(), extraInfo_);
+  strncpy(lastOledStatus_, statusText_, STATUS_TEXT_LEN - 1);
+  lastOledStatus_[STATUS_TEXT_LEN - 1] = '\0';
+  strncpy(lastOledExtra_, extraInfo_, EXTRA_INFO_LEN - 1);
+  lastOledExtra_[EXTRA_INFO_LEN - 1] = '\0';
+  lastOledMs_ = nowFn_();
 }
 
 // Authoritative state announcement understood by the remote
@@ -952,17 +992,19 @@ void ModeManager::run() {
 
     uint32_t nowO = nowFn_();
     if (nowO - lastOledMs_ >= OLED_MIN_INTERVAL_MS) {
-      buildAndSendExtraBuf();
-      lastOledMs_ = nowO;
+      lastOledMs_ = nowO;  // advance even when skipped → compose at most 12.5 Hz
+      // R-20b: change-gated periodic redraw (was: unconditional full frame
+      // every 80 ms — in AUTO the live extras changed every frame, so the
+      // display never stopped redrawing and the status line flickered).
+      drawOledStatusPeriodic();
     }
   } else {
     uint32_t now = nowFn_();
     if (now - lastOledMs_ >= OLED_MIN_INTERVAL_MS) {
-      if (oled_) {
-        currentTelemetry_.clearRuntimeOnly();
-        oled_->draw(statusText_, speed_, isConnectedNow(), modeToString(currentMode_), extraInfo_);
-      }
       lastOledMs_ = now;
+      // R-20b: same gate for non-AUTO modes — skip the frame when status AND
+      // extras are unchanged (steady state = zero I2C traffic).
+      drawOledStatusPeriodic();
     }
   }
 }
