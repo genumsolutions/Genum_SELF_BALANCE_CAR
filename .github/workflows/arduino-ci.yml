@@ -25,10 +25,11 @@ jobs:
         uses: arduino/compile-sketches@v1
         with:
           fqbn: esp32:esp32:esp32
+          sketch-paths: |
+            - .
           platforms: |
             - name: esp32:esp32
               version: 3.3.11
           libraries: |
             - name: U8g2
           enable-deltas-report: true
-          enable-size-deltas-report: true
