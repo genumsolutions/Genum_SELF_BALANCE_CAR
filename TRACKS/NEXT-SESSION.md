@@ -11,9 +11,9 @@
 
 ## Open items
 
-1. ⏳ **OWNER: compile v1.2.5** (arduino-cli not on the dev machine — figures
-   PENDING). Expected delta vs v1.2.4: tiny (compose/periodic split +
-   `lastOledExtra_` buffer).
+1. ✅ **Compile v1.2.5 — CI-verified 2026-09-20** (run 35521047164, after the
+   sketch-paths workflow fix): **1,136,611 B (86% default) / RAM 46,512 B (14%)** —
+   0 errors. Figure recorded in TODO.md R-20b + CATALOG.md + release notes.
 2. ⏳ **OWNER: flash + verify:**
    - **AUTO balancing: status line stops flickering** between "Left"/"Right"
      (the 80 ms unconditional periodic redraw is gone; in AUTO the OUT/ANGLE
@@ -21,8 +21,8 @@
    - AUTO dashboard still updates when OUT/angle genuinely change (value-gated,
      not frozen).
    - 4WD4M/2WD1M: status change-gate + static link bars unchanged from R-20.
-3. ⏳ **Compile note for R-20 (v1.2.4)** is also still PENDING — record both
-   gate numbers in TRACKS when built.
+3. ✅ **R-20 (v1.2.4) compile note — covered by the same CI build** (single source
+   tree compiles v1.2.4→v1.2.5 as pushed; figures in TODO.md R-20b).
 4. 🔜 **FIN-36:** version-defining commit for `v1.2.5` = `215f7b3`.
 
 ## Do-not-regress

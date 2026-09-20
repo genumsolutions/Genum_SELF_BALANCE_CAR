@@ -90,7 +90,7 @@ Status words (whitelist): `Forward` `Backward` `Left` `Right` `Stopped`
 | U8g2 | SH1106 | guide F-23 |
 | MPU6050 (I2C `Wire`) | bundled | AutoControl |
 | Partition scheme | default (sketch fits: 86%) — NO huge_app needed | guide F-23 |
-| Last compile | ✅ **1,136,495 B (86%) / RAM 46,448 B (14%)** — **v1.2.3 + R-18** (OLED row-fit: bottom-anchored 4-row grid, last row clears the border incl. AUTO) — supersedes v1.2.2 + R-17 fleet unification (fleet splash, BT `BALANCE BOT`, STATE tick 1500 ms; 1,136,651 B) and v1.2.1 + SB-13 (device-round-6 greeting; 1,132,863 B). arduino-cli + core 3.3.11 (2026-09-19). **Compile-verified; device flash/verify pending (owner queue)** — ⚠️ **v1.2.4 (R-20 status dedupe + link bars) is in source, compile PENDING (owner build)** | |
+| Last compile | ✅ **1,136,611 B (86%) / RAM 46,512 B (14%)** — **v1.2.5** (R-20 status dedupe + static link bars + R-20b compose/periodic split, status AND extras change-gate) — supersedes v1.2.4 (R-20 only), v1.2.3 + R-18 row-fit (1,136,495 B) and v1.2.2 + R-17 fleet unification (1,136,651 B). **CI-verified 2026-09-20** (`arduino/compile-sketches@v1`, fqbn `esp32:esp32:esp32`, core 3.3.11, run 35521047164) after the sketch-paths workflow fix. **Device flash/verify pending (owner queue; car owner-declared DONE & PERFECT — gate line is PASS/confirm)** | |
 | Build verify | `arduino-cli compile --fqbn esp32:esp32:esp32`; owner flashes via Arduino IDE | guide F-19 |
 
 ## 6. Speed & timing constants

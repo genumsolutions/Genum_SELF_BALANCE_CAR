@@ -3,7 +3,7 @@
 > 🔁 **RESUME POINT (2026-09-19): `TRACKS/NEXT-SESSION.md`** — R-20 (v1.2.4) +
 > R-20b (v1.2.5) shipped & pushed: status dedupe, static link bars, and the
 > change-gated periodic redraw (status AND extras) that fixes AUTO flicker.
-> Open: owner compile (figures PENDING) + flash + verify.
+> Open: flash + verify (compile figures CI-verified 2026-09-20).
 
 > 🔁 **ROUND-6 HANDOFF (2026-09-17):** SB-13 IMPLEMENTED (v1.2.1, compile
 > 1,132,863 B/86%, RAM 46,448 B). Run sheet + failsafe:
@@ -147,7 +147,7 @@ pair as **BALANCE BOT** → drive 4WD4M from remote/app + balance via AUTO.
   change. Event paths (`setStatusText`/`buildAndSendExtraBuf`) still paint
   immediately and refresh the snapshots (no redundant frame).
 - Steady state = **zero** redraws; drive/PID/connect events = instant.
-- Compile: PENDING (arduino-cli not installed — owner compiles).
+- Compile: ✅ CI-verified 2026-09-20 (arduino compile-sketches, default partition, core 3.3.11): **1,136,611 B (86%) / RAM 46,512 B (14%)** — 0 errors. Single build covers v1.2.4→v1.2.5 as pushed (R-20 + R-20b periodic gate both in source).
 - Verify (owner): AUTO balancing — status line stops flickering between
   "Left"/"Right"; dashboard still updates when OUT/angle actually change;
   4WD4M/2WD1M unaffected (bar/status behaviour unchanged).
@@ -160,7 +160,7 @@ pair as **BALANCE BOT** → drive 4WD4M from remote/app + balance via AUTO.
 - **Link bars (fleet rule)**: static per connected state (empty/low/mid/high) in the
   two live modes (4WD4M + 2WD1M); removed the pct mis-parse (extras were read as a
   0..100 gauge); NAV/AUTO/menus never draw bars.
-- Compile: PENDING (arduino-cli not installed this machine — owner compiles).
+- Compile: covered by the R-20b build above (single CI build, v1.2.4→v1.2.5).
 - Verify (owner): drive 4WD4M — status line calm, signal bar steady while connected.
 
 ## R-18 — OLED row-fit (2026-09-18, v1.2.3, pushed `636dc9e`)
